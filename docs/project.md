@@ -6,28 +6,26 @@ Once you commit a skill, everyone who checks out the project gets the same copy.
 
 Choose a skill from the [catalogue](../README.md). Review its source and licence before sharing it. Run the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) from the project root with Git, Node.js and npm installed.
 
-Use the source from the skill's install instructions in place of the example URL.
-
-- Keep any release branch such as `/tree/plugins`. A bare `owner/repo` follows the default branch.
-- For a repository with several skills, select one explicitly, as in `DietrichGebert/ponytail --skill ponytail`.
-- To pin a release, use `owner/repo@tag --skill name`.
+Use `owner/repo` for the default branch. Append `#branch` to follow another branch or a tag like `#v1.2.3` to pin a release. This example follows the `plugins` release branch.
 
 ```sh
-npx skills@latest add https://github.com/zenflow/spec-as-source-development/tree/plugins -p -a codex github-copilot --copy -y
+npx skills add "zenflow/spec-as-source-development#plugins" --project --agent codex github-copilot --copy --yes
 ```
+
+For a repository with several skills, select one explicitly. For example, replace the quoted source with `DietrichGebert/ponytail --skill ponytail`.
 
 Check the source and revision in `skills-lock.json`. Commit it with the complete folder under `.agents/skills/`. If a required licence notice lives outside the folder, include it separately from the same revision. Keep project-specific instructions outside the installed folder.
 
 ## Update skills
 
 ```sh
-npx skills@latest check -p
+npx skills check --project
 ```
 
 Review the proposed changes. If a source check failed or a skill has local edits, stop. Updating can overwrite your changes.
 
 ```sh
-npx skills@latest update -p
+npx skills update --project
 ```
 
 Review and commit the changed folders, notices and lockfile together. Restore them together to roll back.

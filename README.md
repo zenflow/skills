@@ -21,4 +21,4 @@ Each skill keeps its own identity, source, README, issues, version history, rele
 - **Examples and installation** go in `README.md`. Show a request a reader can try.
 - **Maintainer guidance** goes in `AGENTS.md`. Explain how to check a change.
 
-Run `npx skills@latest add . --list` in the skill's repository and confirm it finds only that skill. [Install it](docs/project.md) in a disposable project. In separate fresh sessions, check what the agent does with a request that should trigger the skill and a similar one that shouldn't.
+Run `npx skills add . --list` in the skill's repository and confirm it finds only that skill. [Install it](docs/project.md) in a disposable project. In separate fresh sessions, check what the agent does with a request that should trigger the skill and a similar one that shouldn't.
