@@ -1,0 +1,51 @@
+name: Check the Windows recipe once
+on:
+  push:
+    branches: [docs/skill-catalogue-and-installation]
+    paths: [.github/workflows/windows-trial.yml]
+permissions: {}
+jobs:
+  trial:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    env:
+      DISABLE_TELEMETRY: "1"
+    steps:
+      - name: Exercise the project recipe in a temporary directory
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $PSVersionTable.PSVersion.ToString()
+          git --version
+          node --version
+          npm.cmd --version
+          Set-Location $env:RUNNER_TEMP
+          git init -b main "skill trial"
+          Set-Location "skill trial"
+          git config core.autocrlf true
+          git config core.symlinks false
+          npx.cmd skills@1.12.2 add https://github.com/zenflow/spec-as-source-development/tree/plugins --skill spec-as-source-development -p -a codex github-copilot --copy -y
+          npx.cmd skills@1.12.2 add DietrichGebert/ponytail@v5.4.0 --skill ponytail -p -a codex github-copilot --copy -y
+          curl.exe -fsSL https://raw.githubusercontent.com/DietrichGebert/ponytail/v5.4.0/LICENSE -o .agents/ponytail-LICENSE.txt
+          npx.cmd skills@1.12.2 add https://github.com/zenflow/orchestrate-progress/tree/main --skill orchestrate-progress -p -a codex github-copilot --copy -y
+          npx.cmd skills@1.12.2 add https://github.com/zenflow/launch-android-xr/tree/main --skill launch-android-xr -p -a codex github-copilot --copy -y
+          git add .agents skills-lock.json
+          git -c user.name=Trial -c user.email=trial@example.invalid commit -m "Install project skills"
+          git clone -c core.autocrlf=true -c core.symlinks=false . "../clean checkout"
+          Set-Location "../clean checkout"
+          git ls-files --eol
+          Get-Content skills-lock.json
+          if ((Get-ChildItem .agents/skills -Directory).Count -ne 4) { throw 'Unexpected selection' }
+          if (Get-ChildItem .agents -Recurse -Attributes ReparsePoint) { throw 'Unexpected link' }
+          if (!(Test-Path .agents/skills/orchestrate-progress/references/github.md)) { throw 'Missing reference' }
+          if (!(Test-Path .agents/skills/spec-as-source-development/LICENSE.txt)) { throw 'Missing licence' }
+          if (!(Select-String -Path .agents/ponytail-LICENSE.txt -Pattern 'DietrichGebert')) { throw 'Missing notice' }
+          $list = npx.cmd skills@1.12.2 list --json | ConvertFrom-Json
+          if ($list.Count -ne 4 -or ($list | Where-Object status -ne 'tracked')) { throw 'Unexpected local changes' }
+          npx.cmd skills@1.12.2 check -p
+          npx.cmd skills@1.12.2 update -p
+          if (git status --porcelain) { throw 'Unexpected update' }
+          Move-Item .agents/skills ../saved
+          npx.cmd skills@1.12.2 install --frozen-lockfile -a codex github-copilot --copy
+          if (git status --porcelain) { throw 'Unexpected restore diff' }
