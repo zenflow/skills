@@ -22,7 +22,7 @@ jobs:
           ref: ${{ job.workflow_sha }}
           path: shared
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: source
           persist-credentials: false
@@ -50,7 +50,7 @@ jobs:
       plugins: ${{ steps.release.outputs.plugins }}
     steps:
       - *helpers
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: source
           fetch-depth: 0
@@ -69,7 +69,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - *helpers
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: source
           ref: ${{ needs.publish.outputs.commit }}

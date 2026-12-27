@@ -16,7 +16,7 @@ from publish import git, release_files, require, rev
 
 
 def document(content):
-    match = re.fullmatch(r"---\n(.*?)\n---\n(.*)", content, re.S)
+    match = re.fullmatch(r"---\n(.*?)\n---\n(.*)", content.replace("\r\n", "\n"), re.S)
     require(match, "Expected YAML frontmatter in SKILL.md")
     header, body = match.groups()
     return yaml.safe_load(header), body.lstrip("\n").removesuffix("\n")
@@ -84,7 +84,7 @@ def skills_install(skill, ref=None, commit=None):
     with TemporaryDirectory() as tmp:
         env = dict(os.environ, DISABLE_TELEMETRY="1")
         env.pop("GH_TOKEN", None)
-        subprocess.run(["npx", "--yes", "skills@1.12.2", "add", source, "--skill", "*",
+        subprocess.run(["npx", "--yes", "skills@1", "add", source, "--skill", "*",
                         "--project", "--agent", "codex", "--copy", "--yes"], cwd=tmp, env=env, check=True)
         lock = json.loads(Path(tmp, "skills-lock.json").read_text())["skills"]
         require(list(lock) == [skill.name], "Unexpected Skills CLI discovery")
@@ -115,11 +115,20 @@ def github_install(skill, tag, pinned):
         require(actual == expected, "GitHub CLI supporting files differ")
 
 
-if __name__ == "__main__":
+def check_title():
     if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
         require(TITLE.fullmatch(os.environ["PR_TITLE"]), "Use a Conventional Commit title, e.g. fix: clarify setup")
+    elif os.environ["GITHUB_EVENT_NAME"] == "push":
+        # GitHub allows the checked PR title to be overridden when squashing.
+        subject = git("log", "-1", "--format=%B").decode().partition("\n")[0]
+        require(TITLE.fullmatch(subject),
+                "The pushed commit lacks a Conventional Commit title. Push a corrective commit with the intended type.")
+
+
+if __name__ == "__main__":
     skill = package()
     if sys.argv[1] == "local":
+        check_title()
         subprocess.run(["gh", "skill", "publish", "--dry-run"], check=True)
         release_files("HEAD", skill.name, "preview")
         skills_install(skill)

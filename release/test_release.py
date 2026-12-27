@@ -219,6 +219,19 @@ class ReleaseTests(unittest.TestCase):
         subprocess.run(["gh", "skill", "publish", "--dry-run"], check=True)
         check.skills_install(check.package())
 
+    def test_actual_squash_subject_is_checked_after_merge(self):
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="pull_request", PR_TITLE="fix: repair install"):
+            check.check_title()
+        self.commit("Repair install (#17)")
+        with self.assertRaisesRegex(ValueError, "commit"):
+            check.check_title()
+        self.commit("fix: repair install (#17)")
+        check.check_title()
+
+    def test_github_cli_accepts_windows_line_endings(self):
+        text = (SKILL / "SKILL.md").read_text()
+        self.assertEqual(check.document(text.replace("\n", "\r\n")), check.document(text))
+
     def test_same_files_from_wrong_ref(self):
         def fallback(args, **kwargs):
             tmp = Path(kwargs["cwd"])
@@ -232,6 +245,14 @@ class ReleaseTests(unittest.TestCase):
 
 
 class PlannerTests(unittest.TestCase):
+    def test_only_breaking_footers_trigger_a_major_release(self):
+        for body in ("```text\nBREAKING CHANGE: demo\n```", "Example\nBREAKING-CHANGE: demo",
+                     "Example: syntax\n~~~\nBREAKING CHANGE: demo\n~~~",
+                     "BREAKING CHANGE: demo\n\nThat was an example."):
+            self.assertEqual(plan("v0.2.3", ["docs: explain syntax\n\n" + body]), (None, ""))
+        message = "fix: update\n\nDetails.\n\nRefs #17\nBREAKING CHANGE: migrate\n\nCo-authored-by: Alice"
+        self.assertEqual(plan("v0.2.3", [message]), ("v1.0.0", "- **Breaking** update\n  - migrate"))
+
     def test_conventions(self):
         for title in ("new feature", "feat:", "fix:  ", "bad: title"):
             self.assertIsNone(TITLE.fullmatch(title))

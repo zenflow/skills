@@ -6,6 +6,16 @@ TITLE = re.compile(
     r"(?:\([^)\n]+\))?(!)?: (\S.*)"
 )
 BREAKING = re.compile(r"^BREAKING[ -]CHANGE: (\S.*)", re.MULTILINE)
+FOOTER = re.compile(r"(?:[\w-]+|BREAKING CHANGE)(?:: | #)\S")
+
+
+def breaking_footer(message):
+    # GitHub may append a separate co-author trailer after the release footer.
+    for block in reversed(re.split(r"\n[ \t]*\n", message.rstrip())[1:]):
+        if not FOOTER.match(block) or re.search(r"^ *(?:```|~~~)", block, re.MULTILINE):
+            break
+        if match := BREAKING.search(block):
+            return match
 
 
 def plan(previous, messages):
@@ -19,7 +29,7 @@ def plan(previous, messages):
         if not match:
             continue
         kind, bang, summary = match.groups()
-        breaking = BREAKING.search(body)
+        breaking = breaking_footer(message)
         if bang or breaking:
             bump = 3
             changes.append(f"- **Breaking** {summary}")

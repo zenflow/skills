@@ -4,7 +4,7 @@ The [shared workflow](../.github/workflows/release.yml) targets public GitHub.co
 
 ## Add the caller
 
-Save this as `.github/workflows/release.yml`. Replace `<sha>` with the full reviewed commit SHA from [zenflow/skills](https://github.com/zenflow/skills/commits/main/). Adjust the push branch if your default branch has a different name.
+Save this as `.github/workflows/release.yml`. Adjust the push branch if your default branch has a different name.
 
 ```yaml
 name: Check and release
@@ -19,18 +19,38 @@ jobs:
   skill:
     permissions:
       contents: write
-    uses: zenflow/skills/.github/workflows/release.yml@<sha>
+    uses: zenflow/skills/.github/workflows/release.yml@main
 ```
 
 The caller sets the [maximum token permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations). Only the publication job gets write access. PR checks and installation verification use read access. No additional secrets are needed. Allow Actions to create releases and tags and push to the reserved `plugins` branch. Keep one publisher per repository.
 
-To upgrade, review the changes between pins and replace the SHA in a PR. The workflow loads [its own revision](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context) of the helpers. To roll back the automation, restore the prior pin. Keep published versions intact.
+GitHub [requires a ref](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#calling-a-reusable-workflow) across repositories. Choose who approves workflow updates.
+
+- **Shared review** — Use `@main` for Zenflow skills that trust this repository to change their publisher. Each new run picks up merged updates automatically, including changes to the job with write access.
+- **Independent review** — Replace `main` after the `@` with a [reviewed 40-character commit SHA](https://github.com/zenflow/skills/commits/main/). Upgrade or roll back by changing that SHA in a PR.
+
+Both options load the helpers from the [exact workflow commit](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context). Published skill versions stay tied to their own tags.
+
+## Set up squash merges
+
+Under **Settings → General → Pull Requests**, [allow squash merging](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-squashing-for-pull-requests) and set the default commit message to **Pull request title**. Otherwise a one-commit PR can inherit that commit's title. For a squash-only repository, disable merge commits and rebase merging.
+
+Include this in the skill repository's `AGENTS.md` so a fresh agent sees it when asked to merge.
+
+```md
+Follow the [release rules](https://github.com/zenflow/skills/blob/main/docs/release.md#choose-when-to-release)
+when opening or merging PRs. Squash approved PRs with the checked PR title
+as the commit title. Include only intentional release highlights and footers
+in the body. Verify the resulting commit and release run.
+```
+
+The check validates the PR title and then the actual tip of each push. A malformed squash title stops that run before publication. Push a corrective commit with the intended type. A different but valid title can still change the bump, so check the title before confirming the merge.
 
 ## Choose when to release
 
 - **New repository** — Merging the caller runs checks. Even a history full of features waits for approval. To publish **v0.1.0**, select **Actions → Check and release → Run workflow** on the current default branch. This dispatch releases the checked snapshot regardless of earlier commit titles.
 - **Existing releases** — Inspect commits since the latest stable GitHub release before enabling pushes. Once a release exists, pushes and manual runs both process all outstanding non-merge commits. A setup commit alone needs no bump.
-- **Every PR** — Use a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) title and keep it as the squash subject. Optional scopes work with every type. Add highlights as Markdown bullets in the commit body.
+- **Every PR** — Use a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) title. Optional scopes work with every type. Prefer `!` in the title for breaking changes so a title-only squash preserves them. Add optional highlights as Markdown bullets in the commit body.
 
 | Squash subject or footer | Effect |
 | --- | --- |
