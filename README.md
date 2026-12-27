@@ -11,7 +11,7 @@
 
 ## Where changes belong
 
-[Open an issue here](https://github.com/zenflow/skills/issues) for the catalogue, shared installation and update guidance, authoring conventions or common tooling. The [shared release workflow](https://github.com/zenflow/skills/issues/4) is planned.
+[Open an issue here](https://github.com/zenflow/skills/issues) for the catalogue, shared installation and update guidance, authoring conventions or common tooling. Skill maintainers can [set up shared checks and releases](docs/release.md).
 
 Each skill keeps its own identity, source, README, issues, version history, releases and licence. Use the links above for changes to a skill. The [SASD project](https://github.com/zenflow/spec-as-source-development) owns its methodology, positioning and adoption guide.
 

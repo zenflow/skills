@@ -1,0 +1,245 @@
+"""Exercise the publisher against a bare Git remote and a disposable release service."""
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import unittest
+import zipfile
+from contextlib import chdir
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import check
+import publish
+from plan import TITLE, plan
+from publish import git, rev
+
+SKILL = Path("skills/example")
+TEMPLATE = Path(".github/plugin-template.json")
+LICENCE = Path(__file__).with_name("LICENSE").read_bytes()
+
+
+class ReleaseTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        git("init", "-q", "--bare", "-b", "trunk", root / "remote")
+        git("init", "-q", "-b", "trunk", root / "caller")
+        self.enterContext(chdir(root / "caller"))
+        git("remote", "add", "origin", str(root / "remote"))
+        git("config", "user.name", "Test")
+        git("config", "user.email", "test@example.com")
+        self.enterContext(patch.dict(os.environ, GITHUB_REPOSITORY="owner/example",
+                                     GITHUB_REF="refs/heads/trunk", GITHUB_EVENT_NAME="push"))
+        (SKILL / "references").mkdir(parents=True)
+        Path("README.md").write_text("Example skill")
+        Path("LICENSE").write_bytes(LICENCE)
+        (SKILL / "LICENSE.txt").write_bytes(LICENCE)
+        (SKILL / "SKILL.md").write_text("---\nname: example\ndescription: Use for examples.\n---\n"
+                                        "See [details][ref].\n\n[ref]: references/help.md#start\n")
+        (SKILL / "references/help.md").write_text("# Start\n")
+        self.commit("feat: historical change")
+        self.commit("ci: add the workflow")
+        self.releases = []
+        self.enterContext(patch.object(publish, "api", self.api))
+        self.enterContext(patch.object(publish, "upload", self.upload))
+
+    def commit(self, message):
+        git("add", ".")
+        git("commit", "-q", "--allow-empty", "-m", message)
+        git("push", "-q", "origin", "HEAD:trunk")
+        os.environ["GITHUB_SHA"] = rev("HEAD")
+
+    def api(self, endpoint="", method="GET", body=None, *, pages=False):
+        if pages:
+            return [self.releases]
+        if method == "POST":
+            self.releases.append(dict(body, id=len(self.releases) + 1, assets=[], immutable=False))
+            return self.releases[-1]
+        if endpoint == "/latest":
+            return next(r for r in reversed(self.releases) if not r["draft"])
+        release = self.releases[int(endpoint[1:]) - 1]
+        if method == "PATCH":
+            self.assertEqual(len(release["assets"]), 2)
+            self.assertTrue(release["draft"])
+            tag = release["tag_name"]
+            git("tag", tag, release["target_commitish"])
+            git("push", "-q", "origin", f"refs/tags/{tag}")
+            release.update(body)
+        return release
+
+    def upload(self, release, name, data):
+        assets = release["assets"]
+        self.assertNotIn(name, [a["name"] for a in assets])
+        assets.append(dict(name=name, state="uploaded", data=data,
+                           digest="sha256:" + hashlib.sha256(data).hexdigest()))
+
+    def first(self):
+        os.environ["GITHUB_EVENT_NAME"] = "workflow_dispatch"
+        return publish.publish()
+
+    def test_first_publication_and_next_bump(self):
+        self.assertIsNone(publish.publish())
+        self.assertFalse(self.releases)
+        result = self.first()
+        self.assertEqual(result["tag"], "v0.1.0")
+        self.assertEqual(git("ls-tree", "--name-only", result["plugins"]), b"LICENSE\nskills\n")
+        archive, checksum = self.releases[0]["assets"]
+        self.assertEqual(checksum["data"], f"{hashlib.sha256(archive['data']).hexdigest()}  example-v0.1.0.zip\n".encode())
+        with zipfile.ZipFile(io.BytesIO(archive["data"])) as package:
+            self.assertEqual(package.read("example/LICENSE.txt"), LICENCE)
+            self.assertEqual(package.read("example/references/help.md"), b"# Start\n")
+        os.environ["GITHUB_EVENT_NAME"] = "push"
+        self.commit("docs: help")
+        self.assertEqual(publish.publish(), result)
+        self.commit("fix: repair examples")
+        self.commit("feat(skill): support more examples\n\n- Include details.")
+        self.assertEqual(publish.publish()["tag"], "v0.2.0")
+        for fragment in ("repair examples", "Include details.", "v0.1.0...v0.2.0", "owner/example#v0.2.0",
+                         "--pin v0.2.0", "/blob/v0.2.0/README.md", "example-v0.2.0.zip.sha256"):
+            self.assertIn(fragment, self.releases[1]["body"])
+
+    def test_resume_after_upload_and_after_publication(self):
+        def interrupted(*args):
+            self.upload(*args)
+            raise TimeoutError
+
+        with patch.object(publish, "upload", interrupted), self.assertRaises(TimeoutError):
+            self.first()
+        self.assertTrue(self.releases[0]["draft"])
+        self.assertEqual(len(self.releases[0]["assets"]), 1)
+        with patch.object(publish, "distribute", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            self.first()
+        self.assertFalse(self.releases[0]["draft"])
+        self.assertNotIn("refs/heads/plugins", publish.refs())
+        result = self.first()
+        self.releases[0]["assets"].pop()
+        self.assertEqual(self.first(), result)
+        self.assertEqual(len(self.releases[0]["assets"]), 2)
+        self.assertEqual(self.first(), result)
+        self.assertEqual(len(self.releases), 1)
+
+    def test_retry_uses_released_template_and_only_released_files(self):
+        TEMPLATE.parent.mkdir()
+        TEMPLATE.write_text('{"name":"example","$schema":"schema","description":"released"}')
+        self.commit("ci: add plugin")
+        first = self.first()
+        TEMPLATE.write_text('{"name":"example","description":"unreleased"}')
+        (SKILL / "references/help.md").unlink()
+        (SKILL / "SKILL.md").write_text("unreleased")
+        self.commit("chore: unfinished")
+        self.assertEqual(self.first(), first)
+        git("push", "-q", "origin", ":refs/heads/plugins")
+        rebuilt = self.first()["plugins"]
+        self.assertEqual(rev(rebuilt + "^{tree}"), rev(first["plugins"] + "^{tree}"))
+        self.assertEqual(rev(rebuilt + ":skills"), rev("v0.1.0:skills"))
+        plugin = dict(name="example", version="0.1.0", description="released")
+        self.assertEqual(json.loads(git("show", rebuilt + ":.claude-plugin/plugin.json")), plugin)
+        plugin["$schema"] = "schema"
+        self.assertEqual(json.loads(git("show", rebuilt + ":plugin.json")), plugin)
+
+    def test_stale_and_unauthorized_runs(self):
+        os.environ["GITHUB_REF"] = "refs/heads/other"
+        self.assertIsNone(self.first())
+        os.environ["GITHUB_REF"] = "refs/heads/trunk"
+        git("push", "-q", "origin", "HEAD~:refs/heads/other")
+        git("--git-dir=../remote", "symbolic-ref", "HEAD", "refs/heads/other")
+        self.assertIsNone(self.first())
+        git("--git-dir=../remote", "symbolic-ref", "HEAD", "refs/heads/trunk")
+        old = rev("HEAD")
+        self.commit("feat: newer")
+        git("checkout", "-q", "--detach", old)
+        os.environ["GITHUB_SHA"] = old
+        self.assertIsNone(self.first())
+        os.environ["GITHUB_EVENT_NAME"] = "pull_request"
+        with self.assertRaises(ValueError):
+            publish.publish()
+        self.assertFalse(self.releases)
+
+    def test_lookup_failure_and_conflicting_tag(self):
+        with patch.object(publish, "api", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            self.first()
+        with patch.object(publish, "api", return_value=[{}]), self.assertRaisesRegex(ValueError, "listing"):
+            self.first()
+        git("push", "-q", "origin", "HEAD~:refs/tags/v0.1.0")
+        with self.assertRaisesRegex(ValueError, "Conflicting tag"):
+            self.first()
+        self.assertFalse(self.releases)
+        self.assertEqual(publish.refs()["refs/tags/v0.1.0"], rev("HEAD~"))
+
+    def test_failed_latest_lookup_is_not_a_first_release(self):
+        self.first()
+        self.commit("feat: more")
+        with patch.object(publish, "api", side_effect=[[self.releases], TimeoutError]), self.assertRaises(TimeoutError):
+            self.first()
+        self.assertEqual(len(self.releases), 1)
+
+    def test_branch_advances_during_upload(self):
+        def advance(*args):
+            self.upload(*args)
+            git("push", "-q", "origin", "HEAD:refs/heads/other")
+            git("--git-dir=../remote", "symbolic-ref", "HEAD", "refs/heads/other")
+
+        with patch.object(publish, "upload", advance), self.assertRaisesRegex(ValueError, "Stale"):
+            self.first()
+        self.assertTrue(self.releases[0]["draft"])
+        self.assertFalse(publish.refs())
+
+    def test_do_not_overwrite_damaged_assets_or_unrelated_draft(self):
+        with patch.object(publish, "upload", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            self.first()
+        draft = self.releases[0]
+        draft["name"] = "unrelated"
+        with self.assertRaisesRegex(ValueError, "Conflicting draft"):
+            self.first()
+        draft["name"] = "example v0.1.0"
+        self.first()
+        draft["assets"][0]["digest"] = "wrong"
+        with self.assertRaisesRegex(ValueError, "damaged asset"):
+            self.first()
+        self.assertEqual(draft["assets"][0]["digest"], "wrong")
+
+    def test_package_checks(self):
+        self.assertEqual(check.package(), SKILL)
+        resource = SKILL / "references/help.md"
+        resource.write_text("[outside](../../../README.md)")
+        with self.assertRaisesRegex(ValueError, "resource"):
+            check.package()
+        resource.unlink()
+        with self.assertRaisesRegex(ValueError, "package entry|resource"):
+            check.package()
+        resource.write_text("ok")
+        (SKILL / "LICENSE.txt").write_text("wrong")
+        with self.assertRaisesRegex(ValueError, "Licence"):
+            check.package()
+
+    def test_local_discovery_and_install(self):
+        subprocess.run(["gh", "skill", "publish", "--dry-run"], check=True)
+        check.skills_install(check.package())
+
+    def test_same_files_from_wrong_ref(self):
+        def fallback(args, **kwargs):
+            tmp = Path(kwargs["cwd"])
+            shutil.copytree(SKILL, tmp / ".agents" / SKILL)
+            entry = dict(source="owner/example", ref="trunk", commit=commit)
+            (tmp / "skills-lock.json").write_text(json.dumps({"skills": {"example": entry}}))
+
+        commit = rev("HEAD")
+        with patch("check.subprocess.run", side_effect=fallback), self.assertRaisesRegex(ValueError, "Skills CLI"):
+            check.skills_install(SKILL, "plugins", commit)
+
+
+class PlannerTests(unittest.TestCase):
+    def test_conventions(self):
+        for title in ("new feature", "feat:", "fix:  ", "bad: title"):
+            self.assertIsNone(TITLE.fullmatch(title))
+        for message in ("fix: repair", "perf: speed up", "revert: restore"):
+            self.assertEqual(plan("v0.2.3", [message])[0], "v0.2.4")
+        for message in ("chore(api)!: drop format", "refactor: change\n\nBREAKING CHANGE: migrate",
+                        "fix: change\n\nBREAKING-CHANGE: migrate"):
+            self.assertEqual(plan("v0.2.3", [message, "feat: add"])[0], "v1.0.0")
+        self.assertEqual(plan("v0.2.3", ["ci: check", "docs: help", "other"]), (None, ""))
+        with self.assertRaises(ValueError):
+            plan("v1.0.0-beta", [])
