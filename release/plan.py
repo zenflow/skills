@@ -1,4 +1,4 @@
-"""Adapted from zenflow/spec-as-source-development at 74d98e6 (see LICENSE)."""
+"""Adapted from zenflow/spec-as-source-development at 74d98e6 (see ../LICENSE)."""
 import re
 
 TITLE = re.compile(

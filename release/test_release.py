@@ -19,7 +19,7 @@ from publish import git, rev
 
 SKILL = Path("skills/example")
 TEMPLATE = Path(".github/plugin-template.json")
-LICENCE = Path(__file__).with_name("LICENSE").read_bytes()
+LICENCE = (Path(__file__).parents[1] / "LICENSE").read_bytes()
 
 
 class ReleaseTests(unittest.TestCase):
