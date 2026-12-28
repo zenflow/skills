@@ -17,6 +17,8 @@ Each skill keeps its own identity, source, README, issues, version history, rele
 
 ## Write a skill
 
+[Start a skill repository](docs/starter.md) with a worked example you can install and test locally.
+
 - **Agent instructions** go in [`skills/<name>/SKILL.md`](https://agentskills.io/specification). Match the YAML `name` to the directory and say when to use the skill in `description`. Keep needed resources and licence notices inside that directory. Use relative links.
 - **Examples and installation** go in `README.md`. Show a request a reader can try.
 - **Maintainer guidance** goes in `AGENTS.md`. The [template](templates/AGENTS.md) links to the [shared instructions](docs/maintain.md). Add skill-specific checks in your repository.
