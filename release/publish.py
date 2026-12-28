@@ -56,6 +56,18 @@ def api(endpoint="", method="GET", body=None, *, pages=False):
     return json.loads(subprocess.check_output(args, input=json.dumps(body).encode() if body is not None else None))
 
 
+def release_details(commit, name):
+    path = ".github/release-notes.md"
+    entry = git("ls-tree", commit, "--", path)
+    if not entry:
+        return name, ""
+    require(entry.startswith(b"100"), f"Expected a regular {path}")
+    heading, _, body = git("show", f"{commit}:{path}").decode().partition("\n")
+    require(heading.startswith("# ") and heading[2:].strip() and body.strip(),
+            f"Start {path} with '# Project name' followed by installation guidance")
+    return heading[2:].strip(), body.strip()
+
+
 def release_files(commit, name, tag):
     # Use the same ZIP layout and commit timestamp as SASD. Check export attributes too.
     archive = git("-C", "skills", "archive", "--format=zip", commit, "--", name)
@@ -157,8 +169,9 @@ def publish():
     if tag == previous:
         release = latest
     else:
-        draft = dict(tag_name=tag, target_commitish=commit, name=f"{name} {tag}", draft=True,
-                     prerelease=False, body=notes(repo, name, previous, tag, changes))
+        title, installation = release_details(commit, name)
+        draft = dict(tag_name=tag, target_commitish=commit, name=f"{title} {tag}", draft=True,
+                     prerelease=False, body=notes(repo, name, previous, tag, changes, installation))
         require(current(), "Default branch advanced before drafting")
         release = matches[0] if matches else api(method="POST", body=draft)
         require(all(release[k] == v for k, v in draft.items()), f"Conflicting draft for {tag}")

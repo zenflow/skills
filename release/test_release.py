@@ -122,6 +122,45 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(self.first(), result)
         self.assertEqual(len(self.releases), 1)
 
+    def test_adopt_existing_release_name_and_installation(self):
+        first = self.first()
+        original = self.releases[0]["body"]
+        self.assertIn("owner/example#readme", original)
+        Path(".github").mkdir()
+        notes = Path(".github/release-notes.md")
+        installation = "Use [the guide](https://example.org/setup#install)."
+        notes.write_text(f"# Example Tool\n\n{installation}\n")
+        self.commit("ci: adopt shared releases")
+        self.assertEqual(self.first(), first)
+        self.assertEqual(self.releases[0]["body"], original)
+
+        self.commit("fix: correct the example")
+        notes.write_text("# Uncommitted name\n\nUncommitted instructions.\n")
+        self.assertEqual(self.first()["tag"], "v0.1.1")
+        release = self.releases[1]
+        self.assertEqual(release["name"], "Example Tool v0.1.1")
+        for fragment in ("correct the example", "owner/example#v0.1.1", "example --pin v0.1.1",
+                         "/blob/v0.1.1/README.md", "example-v0.1.1.zip.sha256", installation):
+            self.assertIn(fragment, release["body"])
+        self.assertNotIn("owner/example#readme", release["body"])
+
+    def test_invalid_release_notes_stop_before_drafting(self):
+        Path(".github").mkdir()
+        notes = Path(".github/release-notes.md")
+        for text in ("", "No heading\n\nInstall.", "#  \n\nInstall.", "# Title\n"):
+            with self.subTest(text=text):
+                notes.write_text(text)
+                self.commit("ci: edit release notes")
+                with self.assertRaisesRegex(ValueError, "release-notes.md"):
+                    self.first()
+                self.assertFalse(self.releases)
+        notes.unlink()
+        notes.symlink_to("../README.md")
+        self.commit("ci: link release notes")
+        with self.assertRaisesRegex(ValueError, "regular"):
+            self.first()
+        self.assertFalse(self.releases)
+
     def test_retry_restores_exact_release_and_leaves_legacy_branch_alone(self):
         git("push", "-q", "origin", "HEAD~:refs/heads/plugins")
         legacy = git("ls-remote", "origin", "refs/heads/plugins")

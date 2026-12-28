@@ -12,7 +12,7 @@ import yaml
 from markdown_it import MarkdownIt
 
 from plan import TITLE
-from publish import check_commit_title, git, release_files, require, rev
+from publish import check_commit_title, git, release_details, release_files, require, rev
 
 
 def document(content):
@@ -120,6 +120,7 @@ if __name__ == "__main__":
     skill = package()
     if sys.argv[1] == "local":
         check_title()
+        release_details("HEAD", skill.name)
         subprocess.run(["gh", "skill", "publish", "--dry-run"], check=True)
         release_files("HEAD", skill.name, "preview")
         skills_install(skill)

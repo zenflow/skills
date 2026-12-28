@@ -59,10 +59,15 @@ def plan(previous, messages):
     return versions[bump], "\n".join(changes)
 
 
-def notes(repo, name, previous, tag, changes):
+def notes(repo, name, previous, tag, changes, installation=""):
     url = f"https://github.com/{repo}"
     if previous:
         changes += f"\n\n[Full comparison]({url}/compare/{previous}...{tag})"
+    readme = f"See the [{tag} README]({url}/blob/{tag}/README.md)"
+    if installation:
+        readme += f".\n\n{installation}"
+    else:
+        readme += f"\nor the [current installation guide]({url}#readme) for the latest release."
     return f"""## Changes
 
 {changes}
@@ -74,7 +79,6 @@ npx skills add "{repo}#{tag}" --skill {name}
 gh skill install {repo} {name} --pin {tag}
 ```
 
-Choose either command. See the [{tag} README]({url}/blob/{tag}/README.md)
-or the [current installation guide]({url}#readme) for the latest release.
+Choose either command. {readme}
 
 [Skill ZIP]({url}/releases/download/{tag}/{name}-{tag}.zip) · [SHA-256]({url}/releases/download/{tag}/{name}-{tag}.zip.sha256) · [Licence]({url}/blob/{tag}/LICENSE)"""

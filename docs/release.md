@@ -55,6 +55,8 @@ With no stable release, merging the caller runs checks only. After approval, sel
 
 The publisher checks the live default branch and commit, stages a ZIP and SHA-256 file on a [draft release](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases), verifies both asset digests, then publishes. The ZIP contains `<name>/SKILL.md`, the licence and all supporting files. Release notes link to the README, assets and pinned installation commands.
 
+By default, the release title uses the skill directory name and the current installation link opens the repository README. To keep an established project name and setup instructions, add `.github/release-notes.md`. Start with `# Project name` on the first line. The publisher appends the tag to that name and uses the remaining Markdown in place of the default installation link. Use absolute links. The pinned commands, tagged README and downloads stay automatic.
+
 After verifying the release, the publisher creates or fast-forwards `stable` to the tagged commit. [Skills CLI installs](project.md) following `#stable` get that release even when the default branch has newer work. Marketplace distribution requires a separate decision and approval for each platform.
 
 Verification installs latest and pinned copies with both the Skills CLI and [GitHub CLI](https://cli.github.com/manual/gh_skill_install). It compares the package, lockfile refs and commits, and GitHub CLI tracking metadata, including the tag and skill tree. Successful installation alone says nothing about agent invocation or behaviour.
