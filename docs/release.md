@@ -35,7 +35,7 @@ Both options load the helpers from the [exact workflow commit](https://docs.gith
 
 Under **Settings → General → Pull Requests**, [allow squash merging](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-squashing-for-pull-requests) and set the default commit message to **Pull request title**. Otherwise a one-commit PR can inherit that commit's title. For a squash-only repository, disable merge commits and rebase merging.
 
-Copy the [AGENTS.md template](../templates/AGENTS.md) to the skill repository's root. If it already has an `AGENTS.md`, integrate just [Pull requests and releases](../templates/AGENTS.md#pull-requests-and-releases) and preserve its skill-specific guidance.
+Use the [maintainer template](../templates/AGENTS.md) as the starting point for the skill repository's root `AGENTS.md`.
 
 The check validates the PR title and then the actual tip of each push. A malformed squash title stops that run before publication. Push a corrective commit with the intended type. A different but valid title can still change the bump, so check the title before confirming the merge.
 
