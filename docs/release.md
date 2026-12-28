@@ -4,7 +4,7 @@ For routine changes, see [PR titles and version bumps](maintain.md#open-and-merg
 
 The [shared workflow](../.github/workflows/release.yml) targets public GitHub.com repositories with [one self-contained skill](../README.md#write-a-skill). Use relative Markdown links for packaged resources. The checks follow links and images in the package, including reference links. They cannot infer dependencies from prose or scripts.
 
-Keep the repository licence in `LICENSE` and an identical copy in `skills/<name>/LICENSE.txt`. For Zenflow’s own skills, use the [MIT licence template](../templates/LICENSE) and set [`license: MIT`](https://agentskills.io/specification#license-field) in the `SKILL.md` frontmatter.
+Keep the repository licence in `LICENSE` and an identical copy in `skills/<name>/LICENSE.txt`. For Zenflow’s own skills, copy [this repository’s MIT licence](../LICENSE) and set [`license: MIT`](https://agentskills.io/specification#license-field) in the `SKILL.md` frontmatter.
 
 The checked-out skill files must match their committed bytes. If `.gitattributes` changes line endings on checkout, adjust it for the skill directory before publishing.
 
