@@ -6,7 +6,7 @@ Once you commit a skill, everyone who checks out the project gets the same copy.
 
 Choose a skill from the [catalogue](../README.md). Review its source and licence before sharing it. Run the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) from the project root with Git, Node.js and npm installed.
 
-Use `owner/repo` for the default branch. Append a branch like `#stable` to follow releases or a tag like `#v1.2.3` to pin a version. This example follows the latest SASD release.
+Use `owner/repo` for the default branch. If the repository maintains a `stable` branch for releases, append `#stable` to follow it. Use a tag like `#v1.2.3` to pin a version. This example follows the latest SASD release.
 
 ```sh
 npx skills add "zenflow/spec-as-source-development#stable" --project --agent codex github-copilot --copy --yes
@@ -18,13 +18,17 @@ Check the source and revision in `skills-lock.json`. Commit it with the complete
 
 ## Update skills
 
-If `skills-lock.json` still lists `plugins` for SASD or Launch Android XR, check for local edits first. Rerun the install command for that skill with `#stable`. The old branch no longer receives updates.
+Updates follow the source in `skills-lock.json`. A Git entry without a `ref` follows the default branch, which can include unreleased changes.
 
 ```sh
 npx skills check --project
 ```
 
-Review the proposed changes. If a source check failed or a skill has local edits, stop. Updating can overwrite your changes.
+Read the [check results](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-check). Exit code `1` can mean an available update, a missing copy, a local edit or a failed source check. Stop on failed checks or local edits. Updating can overwrite your changes.
+
+**To switch to releases**, rerun the [install command](#install-a-skill) for that skill with `#stable` once the branch exists. Check that the lock records `stable` and the released commit. This also replaces the retired `plugins` source for SASD and Launch Android XR.
+
+**To keep the current sources**, run the normal update.
 
 ```sh
 npx skills update --project
