@@ -18,7 +18,6 @@ from plan import TITLE, plan
 from publish import git, rev
 
 SKILL = Path("skills/example")
-TEMPLATE = Path(".github/plugin-template.json")
 LICENCE = (Path(__file__).parents[1] / "LICENSE").read_bytes()
 
 
@@ -85,7 +84,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(self.releases)
         result = self.first()
         self.assertEqual(result["tag"], "v0.1.0")
-        self.assertEqual(git("ls-tree", "--name-only", result["plugins"]), b"LICENSE\nskills\n")
+        self.assertEqual(publish.refs()["refs/heads/stable"], rev("v0.1.0"))
+        self.assertEqual(git("ls-remote", "origin", "refs/heads/plugins"), b"")
         archive, checksum = self.releases[0]["assets"]
         self.assertEqual(checksum["data"], f"{hashlib.sha256(archive['data']).hexdigest()}  example-v0.1.0.zip\n".encode())
         with zipfile.ZipFile(io.BytesIO(archive["data"])) as package:
@@ -97,6 +97,7 @@ class ReleaseTests(unittest.TestCase):
         self.commit("fix: repair examples")
         self.commit("feat(skill): support more examples\n\n- Include details.")
         self.assertEqual(publish.publish()["tag"], "v0.2.0")
+        self.assertEqual(publish.refs()["refs/heads/stable"], rev("v0.2.0"))
         for fragment in ("repair examples", "Include details.", "v0.1.0...v0.2.0", "owner/example#v0.2.0",
                          "--pin v0.2.0", "/blob/v0.2.0/README.md", "example-v0.2.0.zip.sha256"):
             self.assertIn(fragment, self.releases[1]["body"])
@@ -110,10 +111,10 @@ class ReleaseTests(unittest.TestCase):
             self.first()
         self.assertTrue(self.releases[0]["draft"])
         self.assertEqual(len(self.releases[0]["assets"]), 1)
-        with patch.object(publish, "distribute", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+        with patch.object(publish, "update_stable", side_effect=TimeoutError), self.assertRaises(TimeoutError):
             self.first()
         self.assertFalse(self.releases[0]["draft"])
-        self.assertNotIn("refs/heads/plugins", publish.refs())
+        self.assertNotIn("refs/heads/stable", publish.refs())
         result = self.first()
         self.releases[0]["assets"].pop()
         self.assertEqual(self.first(), result)
@@ -121,24 +122,27 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(self.first(), result)
         self.assertEqual(len(self.releases), 1)
 
-    def test_retry_uses_released_template_and_only_released_files(self):
-        TEMPLATE.parent.mkdir()
-        TEMPLATE.write_text('{"name":"example","$schema":"schema","description":"released"}')
-        self.commit("ci: add plugin")
+    def test_retry_restores_exact_release_and_leaves_legacy_branch_alone(self):
+        git("push", "-q", "origin", "HEAD~:refs/heads/plugins")
+        legacy = git("ls-remote", "origin", "refs/heads/plugins")
         first = self.first()
-        TEMPLATE.write_text('{"name":"example","description":"unreleased"}')
         (SKILL / "references/help.md").unlink()
         (SKILL / "SKILL.md").write_text("unreleased")
         self.commit("chore: unfinished")
-        self.assertEqual(self.first(), first)
-        git("push", "-q", "origin", ":refs/heads/plugins")
-        rebuilt = self.first()["plugins"]
-        self.assertEqual(rev(rebuilt + "^{tree}"), rev(first["plugins"] + "^{tree}"))
-        self.assertEqual(rev(rebuilt + ":skills"), rev("v0.1.0:skills"))
-        plugin = dict(name="example", version="0.1.0", description="released")
-        self.assertEqual(json.loads(git("show", rebuilt + ":.claude-plugin/plugin.json")), plugin)
-        plugin["$schema"] = "schema"
-        self.assertEqual(json.loads(git("show", rebuilt + ":plugin.json")), plugin)
+        git("push", "-q", "origin", ":refs/heads/stable")
+        for _ in range(2):
+            self.assertEqual(self.first(), first)
+            self.assertEqual(publish.refs()["refs/heads/stable"], rev("v0.1.0"))
+            self.assertEqual(git("ls-remote", "origin", "refs/heads/plugins"), legacy)
+        self.assertEqual(len(self.releases), 1)
+
+    def test_conflicting_stable_branch_stops_before_publication(self):
+        other = git("commit-tree", "HEAD^{tree}", "-m", "other history").decode().strip()
+        git("push", "-q", "origin", f"{other}:refs/heads/stable")
+        with self.assertRaisesRegex(ValueError, "fast-forward"):
+            self.first()
+        self.assertEqual(publish.refs()["refs/heads/stable"], other)
+        self.assertFalse(self.releases)
 
     def test_stale_and_unauthorized_runs(self):
         os.environ["GITHUB_REF"] = "refs/heads/other"
@@ -232,11 +236,11 @@ class ReleaseTests(unittest.TestCase):
 
     def test_repair_first_release_with_a_legacy_title(self):
         self.commit("Legacy setup")
-        with patch.object(publish, "distribute", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+        with patch.object(publish, "update_stable", side_effect=TimeoutError), self.assertRaises(TimeoutError):
             self.first()
         self.assertEqual(self.first()["tag"], "v0.1.0")
         self.assertEqual(len(self.releases), 1)
-        self.assertIn("refs/heads/plugins", publish.refs())
+        self.assertEqual(publish.refs()["refs/heads/stable"], rev("v0.1.0"))
 
     def test_manual_retry_cannot_publish_a_rejected_tip(self):
         first = self.first()
@@ -250,7 +254,7 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Conventional Commit"):
             publish.publish()
         self.assertEqual(len(self.releases), 1)
-        self.assertEqual(publish.refs()["refs/heads/plugins"], first["plugins"])
+        self.assertEqual(publish.refs()["refs/heads/stable"], first["commit"])
         self.commit("fix!: remove YAML support")
         self.assertEqual(publish.publish()["tag"], "v1.0.0")
 
@@ -276,16 +280,18 @@ class ReleaseTests(unittest.TestCase):
         text = (SKILL / "SKILL.md").read_text()
         self.assertEqual(check.document(text.replace("\n", "\r\n")), check.document(text))
 
-    def test_same_files_from_wrong_ref(self):
+    def test_same_files_from_wrong_ref_or_commit(self):
         def fallback(args, **kwargs):
             tmp = Path(kwargs["cwd"])
             shutil.copytree(SKILL, tmp / ".agents" / SKILL)
-            entry = dict(source="owner/example", ref="trunk", commit=commit)
+            entry = dict(source="owner/example", ref=ref, commit=sha)
             (tmp / "skills-lock.json").write_text(json.dumps({"skills": {"example": entry}}))
 
         commit = rev("HEAD")
-        with patch("check.subprocess.run", side_effect=fallback), self.assertRaisesRegex(ValueError, "Skills CLI"):
-            check.skills_install(SKILL, "plugins", commit)
+        for ref, sha in [("trunk", commit), ("stable", rev("HEAD~"))]:
+            with self.subTest(ref=ref), patch("check.subprocess.run", side_effect=fallback):
+                with self.assertRaisesRegex(ValueError, "Skills CLI"):
+                    check.skills_install(SKILL, "stable", commit)
 
 
 class PlannerTests(unittest.TestCase):

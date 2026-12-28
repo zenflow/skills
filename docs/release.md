@@ -30,7 +30,7 @@ jobs:
     uses: zenflow/skills/.github/workflows/release.yml@main
 ```
 
-The caller sets the [maximum token permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations). Only the publication job gets write access. PR checks and installation verification use read access. No additional secrets are needed. Allow Actions to create releases and tags and push to the reserved `plugins` branch.
+The caller sets the [maximum token permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations). Only the publication job gets write access. PR checks and installation verification use read access. No additional secrets are needed. Allow Actions to create releases and tags and push to the reserved `stable` branch.
 
 GitHub [requires a ref](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#calling-a-reusable-workflow) across repositories. Choose who approves workflow updates.
 
@@ -55,15 +55,17 @@ With no stable release, merging the caller runs checks only. After approval, sel
 
 The publisher checks the live default branch and commit, stages a ZIP and SHA-256 file on a [draft release](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases), verifies both asset digests, then publishes. The ZIP contains `<name>/SKILL.md`, the licence and all supporting files. Release notes link to the README, assets and pinned installation commands.
 
-The generated `plugins` branch serves [stable Skills CLI installs](project.md) even for skills without a plugin. It contains only the released `skills/` and `LICENSE`, plus two manifests if the released commit has a [plugin template](https://github.com/zenflow/spec-as-source-development/blob/v0.3.0/.github/plugin-template.json). Optional marketplace catalogues must point to that branch. Leave directory submissions and skill-specific evaluations to the skill repository.
+After verifying the release, the publisher creates or fast-forwards `stable` to the tagged commit. [Skills CLI installs](project.md) following `#stable` get that release even when the default branch has newer work. Marketplace distribution requires a separate decision and approval for each platform.
 
 Verification installs latest and pinned copies with both the Skills CLI and [GitHub CLI](https://cli.github.com/manual/gh_skill_install). It compares the package, lockfile refs and commits, and GitHub CLI tracking metadata, including the tag and skill tree. Successful installation alone says nothing about agent invocation or behaviour.
 
 ## Recover a failed run
 
 1. Inspect the failed step, current default branch, releases (including drafts), tag target and assets. A failed lookup stops publication. A stale run skips publication or stops before the next write.
-2. Resolve the cause before retrying. For a malformed push title, push a corrective commit with the intended type. If the branch advanced during a draft, check its target before discarding it. Investigate any conflicting draft or tag, wrong digest or incomplete upload marked `starter`. Remove only a confirmed failed upload from an unpublished draft. Never move a tag, overwrite a published asset or hand-edit `plugins`. Ship a correction in a new release if necessary.
-3. If a retry is needed, run the workflow on the current default branch. It resumes a matching draft and uploads only missing files. After publication it can restore missing assets on a mutable release and rebuild the generated branch from the tagged commit. With no new releasable commits, repeated success leaves the version and branch unchanged.
+2. Resolve the cause before retrying. For a malformed push title, push a corrective commit with the intended type. If the branch advanced during a draft, check its target before discarding it. Investigate any conflicting draft or tag, wrong digest or incomplete upload marked `starter`. Remove only a confirmed failed upload from an unpublished draft. Never move a tag, overwrite a published asset or hand-edit `stable`. Ship a correction in a new release if necessary.
+3. Rerun the workflow on the current default branch. It resumes a matching draft, fills in missing assets on a mutable release and recreates a missing `stable` at the tagged commit. It never force-pushes a divergent branch.
+
+If GitHub rejects creation of `stable` because the release contains an older workflow file, a maintainer can create the missing branch at the verified release tag and retry. Keep the workflow permissions unchanged.
 
 ## Test a workflow change
 

@@ -10,14 +10,16 @@ from pathlib import Path
 
 from plan import TITLE, notes, plan
 
+STABLE = "refs/heads/stable"
+
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
 
 
-def git(*args, data=None):
-    return subprocess.check_output(["git", *args], input=data)
+def git(*args):
+    return subprocess.check_output(["git", *args])
 
 
 def rev(ref):
@@ -32,7 +34,7 @@ def check_commit_title():
 
 
 def refs():
-    lines = git("ls-remote", "origin", "refs/tags/v*", "refs/heads/plugins").decode().splitlines()
+    lines = git("ls-remote", "origin", "refs/tags/v*", STABLE).decode().splitlines()
     return {ref: sha for sha, ref in (line.split("\t") for line in lines)}
 
 
@@ -40,7 +42,7 @@ def current():
     ref = os.environ["GITHUB_REF"]
     sha = os.environ["GITHUB_SHA"]
     head = git("ls-remote", "--symref", "origin", "HEAD").decode().splitlines()
-    return (ref.startswith("refs/heads/") and ref != "refs/heads/plugins"
+    return (ref.startswith("refs/heads/") and ref != STABLE
             and head == [f"ref: {ref}\tHEAD", f"{sha}\tHEAD"] and rev("HEAD") == sha)
 
 
@@ -69,36 +71,10 @@ def release_files(commit, name, tag):
     return {filename: archive, filename + ".sha256": checksum}
 
 
-def plugins_tree(commit, name, tag):
-    # Build an exact tree without checking out the previous generated branch.
-    entries = git("ls-tree", commit, "--", "LICENSE", "skills")
-    template = ".github/plugin-template.json"
-    if git("ls-tree", commit, "--", template):
-        plugin = json.loads(git("show", f"{commit}:{template}"))
-        require(plugin["name"] == name, "Plugin name differs from skill")
-        plugin["version"] = tag[1:]
-
-        def manifest():
-            data = (json.dumps(plugin, indent=2, ensure_ascii=False) + "\n").encode()
-            blob = git("hash-object", "-w", "--stdin", data=data).strip()
-            return b"100644 blob " + blob + b"\tplugin.json\n"
-
-        entries += manifest()
-        plugin.pop("$schema", None)
-        tree = git("mktree", data=manifest()).strip()
-        entries += b"040000 tree " + tree + b"\t.claude-plugin\n"
-    return git("mktree", data=entries).decode().strip()
-
-
-def distribute(tree, tag, commit, old):
-    if old and rev(f"{old}^{{tree}}") == tree:
-        return old
-    parent = ["-p", old] if old else []
-    new = git("-c", "user.name=github-actions[bot]", "-c",
-              "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-              "commit-tree", tree, *parent, "-m", f"chore: publish {tag} from {commit}").decode().strip()
-    git("push", "origin", f"{new}:refs/heads/plugins")
-    return new
+def update_stable(commit, remote):
+    if remote.get(STABLE) != commit:
+        git("push", "origin", f"{commit}:{STABLE}")
+    require(refs().get(STABLE) == commit, "Stable branch changed")
 
 
 def missing(release, files):
@@ -169,10 +145,12 @@ def publish():
     tag, commit, changes = next_release(latest, remote)
 
     require(tag_commit(remote, tag) in (None, commit), f"Conflicting tag {tag}")
+    if STABLE in remote:
+        require(subprocess.run(["git", "merge-base", "--is-ancestor", remote[STABLE], commit]).returncode == 0,
+                f"Cannot fast-forward stable to {tag}. Check the branch before retrying.")
     name, = git("ls-tree", "--name-only", f"{commit}:skills").decode().splitlines()
     require(re.fullmatch("[a-z0-9][a-z0-9-]{0,63}", name), "Unexpected skill directory")
     files = release_files(commit, name, tag)
-    tree = plugins_tree(commit, name, tag)
 
     matches = [r for r in releases if r["tag_name"] == tag]
     require(len(matches) <= 1, f"Ambiguous releases for {tag}")
@@ -202,10 +180,9 @@ def publish():
             and not missing(published, files) and tag_commit(remote, tag) == commit,
             "Latest release, assets or tag differ")
     require(current(), "Branch advanced. Retry on the new head.")
-    plugins = distribute(tree, tag, commit, remote.get("refs/heads/plugins"))
-    require(refs().get("refs/heads/plugins") == plugins, "Stable branch changed")
-    print(f"Verified {tag} at {commit}, plugins at {plugins}")
-    return dict(tag=tag, commit=commit, plugins=plugins)
+    update_stable(commit, remote)
+    print(f"Verified {tag} and stable at {commit}")
+    return dict(tag=tag, commit=commit)
 
 
 if __name__ == "__main__":

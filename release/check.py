@@ -54,7 +54,7 @@ def package():
                 f"Unexpected package entry {path}")
         if path.suffix.lower() in (".md", ".markdown"):
             require(path.suffix == ".md", f"{path}: use .md for packaged Markdown")
-        # Root checkout filters don't travel with the ZIP or the generated branch.
+        # The ZIP uses committed bytes, regardless of checkout filters.
         require(path.read_bytes() == git("show", f"HEAD:{path.as_posix()}"),
                 f"Git checkout changed {path}. Check .gitattributes and line endings.")
     for path in ("README.md", "LICENSE"):
@@ -65,18 +65,6 @@ def package():
     require(metadata["name"] == skill.name and metadata["description"].strip() and body.strip(),
             "Check skill name, description and instructions")
     check_links(skill)
-    template = Path(".github/plugin-template.json")
-    require(not template.is_symlink(), "Expected a regular plugin template")
-    if template.exists():
-        require(json.loads(template.read_text())["name"] == skill.name, "Wrong plugin template")
-    for path in map(Path, [".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json"]):
-        if path.exists():
-            plugin, = json.loads(path.read_text())["plugins"]
-            source = plugin["source"]
-            repo = os.environ["GITHUB_REPOSITORY"]
-            require(template.exists() and plugin["name"] == skill.name and source["ref"] == "plugins"
-                    and (source.get("repo") == repo or source.get("url") == f"https://github.com/{repo}.git"),
-                    f"{path} must point to this repository's released plugin")
     return skill
 
 
@@ -137,7 +125,8 @@ if __name__ == "__main__":
         skills_install(skill)
     else:
         tag = os.environ["TAG"]
-        skills_install(skill, "plugins", os.environ["PLUGINS"])
-        skills_install(skill, tag, rev("HEAD"))
+        commit = rev("HEAD")
+        skills_install(skill, "stable", commit)
+        skills_install(skill, tag, commit)
         github_install(skill, tag, False)
         github_install(skill, tag, True)
