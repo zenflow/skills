@@ -11,7 +11,7 @@
 
 ## Where changes belong
 
-[Open an issue here](https://github.com/zenflow/skills/issues) for the catalogue, shared installation and update guidance, authoring conventions or common tooling. The [shared release workflow](https://github.com/zenflow/skills/issues/4) is planned.
+[Open an issue here](https://github.com/zenflow/skills/issues) for the catalogue, shared installation and update guidance, authoring conventions or common tooling. Skill maintainers can [set up shared checks and releases](docs/release.md).
 
 Each skill keeps its own identity, source, README, issues, version history, releases and licence. Use the links above for changes to a skill. The [SASD project](https://github.com/zenflow/spec-as-source-development) owns its methodology, positioning and adoption guide.
 
@@ -19,6 +19,4 @@ Each skill keeps its own identity, source, README, issues, version history, rele
 
 - **Agent instructions** go in [`skills/<name>/SKILL.md`](https://agentskills.io/specification). Match the YAML `name` to the directory and say when to use the skill in `description`. Keep needed resources and licence notices inside that directory. Use relative links.
 - **Examples and installation** go in `README.md`. Show a request a reader can try.
-- **Maintainer guidance** goes in `AGENTS.md`. Explain how to check a change.
-
-Run `npx skills add . --list` in the skill's repository and confirm it finds only that skill. [Install it](docs/project.md) in a disposable project. In separate fresh sessions, check what the agent does with a request that should trigger the skill and a similar one that shouldn't.
+- **Maintainer guidance** goes in `AGENTS.md`. The [template](templates/AGENTS.md) links to the [shared instructions](docs/maintain.md). Add skill-specific checks in your repository.
