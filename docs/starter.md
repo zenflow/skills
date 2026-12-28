@@ -64,7 +64,7 @@ Expect just the table with all four numbers unchanged.
 
 ## Install
 
-Both paths follow the latest release. Before the first release, use `zenflow/check-test-totals#main` as the source for either one.
+Both methods follow the latest release. **Before the first release**, use `zenflow/check-test-totals#main` for the quoted source in the command and the repository line in the ChatGPT prompt.
 
 **Codex and GitHub Copilot in VS Code** — Run from the project root.
 
