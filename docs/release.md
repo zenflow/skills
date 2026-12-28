@@ -2,7 +2,9 @@
 
 For routine changes, see [PR titles and version bumps](maintain.md#open-and-merge-pull-requests).
 
-The [shared workflow](../.github/workflows/release.yml) targets public GitHub.com repositories with [one self-contained skill](../README.md#write-a-skill). Keep the repository licence in `LICENSE` and an identical copy in `skills/<name>/LICENSE.txt`. Use relative Markdown links for packaged resources. The checks follow links and images in the package, including reference links. They cannot infer dependencies from prose or scripts.
+The [shared workflow](../.github/workflows/release.yml) targets public GitHub.com repositories with [one self-contained skill](../README.md#write-a-skill). Use relative Markdown links for packaged resources. The checks follow links and images in the package, including reference links. They cannot infer dependencies from prose or scripts.
+
+Keep the repository licence in `LICENSE` and an identical copy in `skills/<name>/LICENSE.txt`. For Zenflow’s own skills, use [SASD’s MIT notice](https://github.com/zenflow/spec-as-source-development/blob/main/LICENSE) and set [`license: MIT`](https://agentskills.io/specification#license-field) in the `SKILL.md` frontmatter.
 
 The checked-out skill files must match their committed bytes. If `.gitattributes` changes line endings on checkout, adjust it for the skill directory before publishing.
 
@@ -44,6 +46,8 @@ Under **Settings → General → Pull Requests**, [allow squash merging](https:/
 Use the [maintainer template](../templates/AGENTS.md) as the starting point for the skill repository's root `AGENTS.md`.
 
 ## First publication
+
+To lock published tags and assets, [enable release immutability](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes) before publishing. It only applies to future releases. The GitHub CLI checks tag rulesets separately, so `gh skill publish --dry-run` can still warn about missing tag protection.
 
 With no stable release, merging the caller runs checks only. After approval, select **Actions → Check and release → Run workflow** on the current default branch. This publishes the checked snapshot as **v0.1.0** regardless of earlier commit titles.
 
