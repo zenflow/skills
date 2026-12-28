@@ -205,6 +205,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(check.package(), SKILL)
         resource = SKILL / "references/help.md"
         resource.write_text("[outside](../../../README.md)")
+        self.commit("docs: link outside the package")
         with self.assertRaisesRegex(ValueError, "resource"):
             check.package()
         resource.unlink()
@@ -212,6 +213,7 @@ class ReleaseTests(unittest.TestCase):
             check.package()
         resource.write_text("ok")
         (SKILL / "LICENSE.txt").write_text("wrong")
+        self.commit("chore: change the packaged licence")
         with self.assertRaisesRegex(ValueError, "Licence"):
             check.package()
 
@@ -227,6 +229,48 @@ class ReleaseTests(unittest.TestCase):
             check.check_title()
         self.commit("fix: repair install (#17)")
         check.check_title()
+
+    def test_repair_first_release_with_a_legacy_title(self):
+        self.commit("Legacy setup")
+        with patch.object(publish, "distribute", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            self.first()
+        self.assertEqual(self.first()["tag"], "v0.1.0")
+        self.assertEqual(len(self.releases), 1)
+        self.assertIn("refs/heads/plugins", publish.refs())
+
+    def test_manual_retry_cannot_publish_a_rejected_tip(self):
+        first = self.first()
+        self.assertEqual(first["tag"], "v0.1.0")
+        self.commit("feat: pending change")
+        (SKILL / "references/help.md").write_text("# Start\nUse JSON only.\n")
+        self.commit("Remove YAML support (#12)")
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="push"):
+            with self.assertRaisesRegex(ValueError, "Conventional Commit"):
+                check.check_title()
+        with self.assertRaisesRegex(ValueError, "Conventional Commit"):
+            publish.publish()
+        self.assertEqual(len(self.releases), 1)
+        self.assertEqual(publish.refs()["refs/heads/plugins"], first["plugins"])
+        self.commit("fix!: remove YAML support")
+        self.assertEqual(publish.publish()["tag"], "v1.0.0")
+
+    def test_checkout_must_match_packaged_bytes(self):
+        Path(".gitattributes").write_text("skills/**/help.md text eol=crlf\n")
+        self.commit("ci: change checkout line endings")
+        git("clone", "-q", "../remote", "../runner")
+        with chdir("../runner"):
+            self.assertEqual((SKILL / "references/help.md").read_bytes(), b"# Start\r\n")
+            with self.assertRaisesRegex(ValueError, "checkout.*help.md"):
+                check.package()
+
+    def test_packaged_markdown_uses_lowercase_md(self):
+        for suffix in (".MD", ".markdown"):
+            resource = SKILL / "references" / ("other" + suffix)
+            resource.write_text("[Missing](absent.md)")
+            self.commit("docs: add a Markdown reference")
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, r"use \.md"):
+                check.package()
+            resource.unlink()
 
     def test_github_cli_accepts_windows_line_endings(self):
         text = (SKILL / "SKILL.md").read_text()
@@ -245,12 +289,21 @@ class ReleaseTests(unittest.TestCase):
 
 
 class PlannerTests(unittest.TestCase):
+    def test_breaking_footer_with_migration_instructions(self):
+        for footer in ("BREAKING CHANGE", "BREAKING-CHANGE"):
+            message = f"fix: remove YAML support\n\n{footer}: Use JSON instead."
+            for details in ("\n\nSee the migration guide.", "\n```json\n{}\n```"):
+                with self.subTest(footer=footer, details=details):
+                    version, notes = plan("v0.1.0", [message + details])
+                    self.assertEqual(version, "v1.0.0")
+                    self.assertIn("Use JSON instead.", notes)
+
     def test_only_breaking_footers_trigger_a_major_release(self):
         for body in ("```text\nBREAKING CHANGE: demo\n```", "Example\nBREAKING-CHANGE: demo",
                      "Example: syntax\n~~~\nBREAKING CHANGE: demo\n~~~",
-                     "BREAKING CHANGE: demo\n\nThat was an example."):
+                     "```text\n\nBREAKING CHANGE: demo\n\n```\n\nThat was an example."):
             self.assertEqual(plan("v0.2.3", ["docs: explain syntax\n\n" + body]), (None, ""))
-        message = "fix: update\n\nDetails.\n\nRefs #17\nBREAKING CHANGE: migrate\n\nCo-authored-by: Alice"
+        message = "fix: update\n\nDetails.\n\nRefs #17\n  and #18\nBREAKING CHANGE: migrate\n\nCo-authored-by: Alice"
         self.assertEqual(plan("v0.2.3", [message]), ("v1.0.0", "- **Breaking** update\n  - migrate"))
 
     def test_conventions(self):

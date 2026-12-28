@@ -4,7 +4,7 @@ Use these instructions alongside the skill repository's `AGENTS.md`. Keep skill-
 
 ## Keep the skill self-contained
 
-- Keep instructions and resources in the [skill directory](../README.md#write-a-skill) so an installed copy works without repository docs or another skill.
+- Keep instructions and resources in the [skill directory](../README.md#write-a-skill) so an installed copy works without repository docs or another skill. Use lowercase `.md` for Markdown files.
 - Update README usage, examples and installation when they change. Link to skill rules instead of copying them. Keep project records in their own projects.
 - Verify changing requirements against primary sources. Link them where they affect decisions and distinguish requirements from recommendations.
 
@@ -33,8 +33,12 @@ Choose a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) t
 | `fix:`, `perf:`, `revert:` | Patch |
 | `build:`, `chore:`, `ci:`, `docs:`, `refactor:`, `style:`, `test:` | No bump on their own |
 
+A breaking footer can span paragraphs. Put examples of `BREAKING CHANGE:` in fenced code blocks to keep them out of the release decision.
+
 Check the squash title before confirming the merge. The workflow validates the PR title and the pushed commit title separately. A different valid title can change the bump.
 
-Before the [first approved release](release.md#first-publication), pushes check the skill without publishing it. After that, each default-branch push or manual run can publish automatically. The largest bump across all non-merge commits since the latest stable release applies once. A `docs:` push after an unreleased `feat:` still moves v0.1.0 to v0.2.0.
+Before the [first approved release](release.md#first-publication), pushes check the skill without publishing it. After that, each default-branch push or manual run can publish automatically. Both check the latest commit title before publishing new changes.
+
+The largest bump across all non-merge commits since the latest stable release applies once. A `docs:` push after an unreleased `feat:` still moves v0.1.0 to v0.2.0.
 
 If a stable release exists, confirm the expected version and that [latest and pinned installs](release.md#what-ships) passed. If the run failed, follow the [recovery steps](release.md#recover-a-failed-run) before retrying.

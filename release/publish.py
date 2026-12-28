@@ -8,7 +8,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from plan import notes, plan
+from plan import TITLE, notes, plan
 
 
 def require(condition, message):
@@ -22,6 +22,13 @@ def git(*args, data=None):
 
 def rev(ref):
     return git("rev-parse", "--verify", ref).decode().strip()
+
+
+def check_commit_title():
+    # GitHub allows the checked PR title to be overridden when squashing.
+    subject = git("log", "-1", "--format=%B").decode().partition("\n")[0]
+    require(TITLE.fullmatch(subject),
+            "The commit lacks a Conventional Commit title. Push a corrective commit with the intended type.")
 
 
 def refs():
@@ -130,6 +137,10 @@ def next_release(latest, remote):
     target = latest["target_commitish"]
     if re.fullmatch("[0-9a-f]{40}", target):
         require(base == target, "Tag differs from release target")
+    # Repairing the exact published snapshot must still work with a legacy title.
+    if head == base:
+        return previous, base, ""
+    check_commit_title()
     git("merge-base", "--is-ancestor", base, head)
     log = git("log", "--no-merges", "--reverse", "-z", "--format=%B", f"{base}..{head}")
     bump, changes = plan(previous, log.decode().split("\0"))

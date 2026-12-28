@@ -5,17 +5,26 @@ TITLE = re.compile(
     r"(feat|fix|perf|revert|build|ci|docs|chore|refactor|style|test)"
     r"(?:\([^)\n]+\))?(!)?: (\S.*)"
 )
-BREAKING = re.compile(r"^BREAKING[ -]CHANGE: (\S.*)", re.MULTILINE)
+BREAKING = re.compile(r"BREAKING[ -]CHANGE: (\S.*)")
 FOOTER = re.compile(r"(?:[\w-]+|BREAKING CHANGE)(?:: | #)\S")
 
 
-def breaking_footer(message):
-    # GitHub may append a separate co-author trailer after the release footer.
-    for block in reversed(re.split(r"\n[ \t]*\n", message.rstrip())[1:]):
-        if not FOOTER.match(block) or re.search(r"^ *(?:```|~~~)", block, re.MULTILINE):
-            break
-        if match := BREAKING.search(block):
-            return match
+def breaking_footer(body):
+    # A footer can span paragraphs. Find its start, ignoring fenced examples.
+    fence = None
+    after_blank = in_footers = False
+    for line in body.splitlines():
+        if marker := re.match(r" {0,3}(`{3,}|~{3,})(.*)", line):
+            if not fence:
+                fence = marker[1]
+            elif marker[1].startswith(fence) and not marker[2].strip():
+                fence = None
+        elif not fence:
+            if after_blank and FOOTER.match(line):
+                in_footers = True
+            if in_footers and (match := BREAKING.match(line)):
+                return match
+        after_blank = not line.strip()
 
 
 def plan(previous, messages):
@@ -29,7 +38,7 @@ def plan(previous, messages):
         if not match:
             continue
         kind, bang, summary = match.groups()
-        breaking = breaking_footer(message)
+        breaking = breaking_footer(body)
         if bang or breaking:
             bump = 3
             changes.append(f"- **Breaking** {summary}")

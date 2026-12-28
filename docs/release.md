@@ -4,6 +4,8 @@ For routine changes, see [PR titles and version bumps](maintain.md#open-and-merg
 
 The [shared workflow](../.github/workflows/release.yml) targets public GitHub.com repositories with [one self-contained skill](../README.md#write-a-skill). Keep the repository licence in `LICENSE` and an identical copy in `skills/<name>/LICENSE.txt`. Use relative Markdown links for packaged resources. The checks follow links and images in the package, including reference links. They cannot infer dependencies from prose or scripts.
 
+The checked-out skill files must match their committed bytes. If `.gitattributes` changes line endings on checkout, adjust it for the skill directory before publishing.
+
 ## Add the caller
 
 If the repository already has a stable release, review all commits since that release before enabling pushes. The first push can publish outstanding changes. Keep one publisher per repository.

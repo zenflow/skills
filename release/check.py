@@ -12,7 +12,7 @@ import yaml
 from markdown_it import MarkdownIt
 
 from plan import TITLE
-from publish import git, release_files, require, rev
+from publish import check_commit_title, git, release_files, require, rev
 
 
 def document(content):
@@ -47,10 +47,16 @@ def package():
     require(len(definitions) == 1 and re.fullmatch("skills/[^/]+/SKILL[.]md", definitions[0]),
             "Expected exactly one skills/<name>/SKILL.md")
     skill = Path(definitions[0]).parent
-    for path in paths:
-        if path.startswith("skills/"):
-            require(Path(path).is_relative_to(skill) and Path(path).is_file() and not Path(path).is_symlink(),
-                    f"Unexpected package entry {path}")
+    for path in map(Path, paths):
+        if not path.is_relative_to("skills"):
+            continue
+        require(path.is_relative_to(skill) and path.is_file() and not path.is_symlink(),
+                f"Unexpected package entry {path}")
+        if path.suffix.lower() in (".md", ".markdown"):
+            require(path.suffix == ".md", f"{path}: use .md for packaged Markdown")
+        # Root checkout filters don't travel with the ZIP or the generated branch.
+        require(path.read_bytes() == git("show", f"HEAD:{path.as_posix()}"),
+                f"Git checkout changed {path}. Check .gitattributes and line endings.")
     for path in ("README.md", "LICENSE"):
         require(Path(path).is_file() and not Path(path).is_symlink(), f"Expected a regular {path}")
     licence = Path("LICENSE").read_bytes()
@@ -119,10 +125,7 @@ def check_title():
     if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
         require(TITLE.fullmatch(os.environ["PR_TITLE"]), "Use a Conventional Commit title, e.g. fix: clarify setup")
     elif os.environ["GITHUB_EVENT_NAME"] == "push":
-        # GitHub allows the checked PR title to be overridden when squashing.
-        subject = git("log", "-1", "--format=%B").decode().partition("\n")[0]
-        require(TITLE.fullmatch(subject),
-                "The pushed commit lacks a Conventional Commit title. Push a corrective commit with the intended type.")
+        check_commit_title()
 
 
 if __name__ == "__main__":
