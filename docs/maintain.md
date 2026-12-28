@@ -21,3 +21,20 @@ For a new skill or a change to packaging or installation, run `npx skills add . 
 Test invocation in separate fresh sessions. Try a request that should trigger the skill and a similar one that shouldn't.
 
 Review the full diff. Report what changed, what you verified and what remains untested. Separate discovery, installation, invocation and behaviour.
+
+## Open and merge pull requests
+
+Choose a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) title that describes the change for users. Optional scopes work with every type. Prefer `!` for breaking changes so a title-only squash preserves them. Put optional release highlights in Markdown bullets in the squash body.
+
+| Squash subject or footer | Effect |
+| --- | --- |
+| `feat!: change the format` or a `BREAKING CHANGE:` / `BREAKING-CHANGE:` footer | Major, even before 1.0 |
+| `feat: add a reference` | Minor |
+| `fix:`, `perf:`, `revert:` | Patch |
+| `build:`, `chore:`, `ci:`, `docs:`, `refactor:`, `style:`, `test:` | No bump on their own |
+
+Check the squash title before confirming the merge. The workflow validates the PR title and the pushed commit title separately. A different valid title can change the bump.
+
+Before the [first approved release](release.md#first-publication), pushes check the skill without publishing it. After that, each default-branch push or manual run can publish automatically. The largest bump across all non-merge commits since the latest stable release applies once. A `docs:` push after an unreleased `feat:` still moves v0.1.0 to v0.2.0.
+
+If a stable release exists, confirm the expected version and that [latest and pinned installs](release.md#what-ships) passed. If the run failed, follow the [recovery steps](release.md#recover-a-failed-run) before retrying.

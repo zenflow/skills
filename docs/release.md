@@ -1,8 +1,12 @@
-# Release one skill from its own repository
+# Set up and operate skill releases
+
+For routine changes, see [PR titles and version bumps](maintain.md#open-and-merge-pull-requests).
 
 The [shared workflow](../.github/workflows/release.yml) targets public GitHub.com repositories with [one self-contained skill](../README.md#write-a-skill). Keep the repository licence in `LICENSE` and an identical copy in `skills/<name>/LICENSE.txt`. Use relative Markdown links for packaged resources. The checks follow links and images in the package, including reference links. They cannot infer dependencies from prose or scripts.
 
 ## Add the caller
+
+If the repository already has a stable release, review all commits since that release before enabling pushes. The first push can publish outstanding changes. Keep one publisher per repository.
 
 Save this as `.github/workflows/release.yml`. Adjust the push branch if your default branch has a different name.
 
@@ -22,7 +26,7 @@ jobs:
     uses: zenflow/skills/.github/workflows/release.yml@main
 ```
 
-The caller sets the [maximum token permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations). Only the publication job gets write access. PR checks and installation verification use read access. No additional secrets are needed. Allow Actions to create releases and tags and push to the reserved `plugins` branch. Keep one publisher per repository.
+The caller sets the [maximum token permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations). Only the publication job gets write access. PR checks and installation verification use read access. No additional secrets are needed. Allow Actions to create releases and tags and push to the reserved `plugins` branch.
 
 GitHub [requires a ref](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#calling-a-reusable-workflow) across repositories. Choose who approves workflow updates.
 
@@ -37,22 +41,9 @@ Under **Settings → General → Pull Requests**, [allow squash merging](https:/
 
 Use the [maintainer template](../templates/AGENTS.md) as the starting point for the skill repository's root `AGENTS.md`.
 
-The check validates the PR title and then the actual tip of each push. A malformed squash title stops that run before publication. Push a corrective commit with the intended type. A different but valid title can still change the bump, so check the title before confirming the merge.
+## First publication
 
-## Choose when to release
-
-- **New repository** — Merging the caller runs checks. Even a history full of features waits for approval. To publish **v0.1.0**, select **Actions → Check and release → Run workflow** on the current default branch. This dispatch releases the checked snapshot regardless of earlier commit titles.
-- **Existing releases** — Inspect commits since the latest stable GitHub release before enabling pushes. Once a release exists, pushes and manual runs both process all outstanding non-merge commits. A setup commit alone needs no bump.
-- **Every PR** — Use a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) title. Optional scopes work with every type. Prefer `!` in the title for breaking changes so a title-only squash preserves them. Add optional highlights as Markdown bullets in the commit body.
-
-| Squash subject or footer | Effect |
-| --- | --- |
-| `feat!: change the format` or a `BREAKING CHANGE:` / `BREAKING-CHANGE:` footer | Major, even before 1.0 |
-| `feat: add a reference` | Minor |
-| `fix:`, `perf:`, `revert:` | Patch |
-| `build:`, `chore:`, `ci:`, `docs:`, `refactor:`, `style:`, `test:` | No bump on their own |
-
-The largest bump wins once. A feature followed by two fixes moves v0.1.0 to v0.2.0. A later docs change keeps v0.2.0.
+With no stable release, merging the caller runs checks only. After approval, select **Actions → Check and release → Run workflow** on the current default branch. This publishes the checked snapshot as **v0.1.0** regardless of earlier commit titles.
 
 ## What ships
 
@@ -65,8 +56,8 @@ Verification installs latest and pinned copies with both the Skills CLI and [Git
 ## Recover a failed run
 
 1. Inspect the failed step, current default branch, releases (including drafts), tag target and assets. A failed lookup stops publication. A stale run skips publication or stops before the next write.
-2. Once the failure is resolved, run the workflow on the current default branch. It resumes a matching draft and uploads only missing files. After publication it can restore missing assets on a mutable release and rebuild the generated branch from the tagged commit. With no new releasable commits, repeated success leaves the version and branch unchanged.
-3. If the draft was interrupted and the branch advanced, inspect the draft before discarding it. A conflicting draft, incomplete upload marked `starter`, wrong digest or conflicting tag needs investigation. Remove only a confirmed failed upload from an unpublished draft. Never move a tag, overwrite a published asset or hand-edit `plugins`. Ship a correction in a new release if necessary.
+2. Resolve the cause before retrying. For a malformed push title, push a corrective commit with the intended type. If the branch advanced during a draft, check its target before discarding it. Investigate any conflicting draft or tag, wrong digest or incomplete upload marked `starter`. Remove only a confirmed failed upload from an unpublished draft. Never move a tag, overwrite a published asset or hand-edit `plugins`. Ship a correction in a new release if necessary.
+3. If a retry is needed, run the workflow on the current default branch. It resumes a matching draft and uploads only missing files. After publication it can restore missing assets on a mutable release and rebuild the generated branch from the tagged commit. With no new releasable commits, repeated success leaves the version and branch unchanged.
 
 ## Test a workflow change
 
