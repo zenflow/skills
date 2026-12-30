@@ -1,17 +1,22 @@
 # Zenflow skills
 
-[**Install skills in a Git project**](docs/project.md) for Codex and GitHub Copilot in VS Code, or [**install them in ChatGPT**](docs/chatgpt.md) for personal use. Both guides cover updates.
+Use [Manage Skills](https://github.com/zenflow/manage-skills#install) to install, update and check skills.
+
+Zenflow skills follow the [Agent Skills standard](https://agentskills.io/specification). For a direct install, use the [Skills CLI](https://github.com/vercel-labs/skills) or [upload a skill ZIP to ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt). Find the ZIP under **Latest release** below.
+
+Install a personal copy to reuse it across projects. Commit a project copy when everyone needs the same revision. To require skills in a project, see the [`AGENTS.md` example](https://github.com/zenflow/manage-skills#require-skills-in-a-project).
 
 | When you want to… | Skill and source | Feedback |
 | --- | --- | --- |
-| Keep human intent authoritative while making implementation regenerable | [Spec-as-Source Development](https://github.com/zenflow/spec-as-source-development) | [Issues](https://github.com/zenflow/spec-as-source-development/issues) |
+| Install, update or check the skills a project requires | [Manage Skills](https://github.com/zenflow/manage-skills) · [Latest release](https://github.com/zenflow/manage-skills/releases/latest) | [Issues](https://github.com/zenflow/manage-skills/issues) |
+| Keep human intent authoritative while making implementation regenerable | [Spec-as-Source Development](https://github.com/zenflow/spec-as-source-development) · [Latest release](https://github.com/zenflow/spec-as-source-development/releases/latest) | [Issues](https://github.com/zenflow/spec-as-source-development/issues) |
 | Find the critical path, start independent work early and carry a GitHub task through review | [Orchestrate Progress](https://github.com/zenflow/orchestrate-progress) · [Latest release](https://github.com/zenflow/orchestrate-progress/releases/latest) | [Issues](https://github.com/zenflow/orchestrate-progress/issues) |
 | Take an Android XR release candidate through testing, store listing and a verified Google Play launch | [Launch Android XR](https://github.com/zenflow/launch-android-xr) · [Latest release](https://github.com/zenflow/launch-android-xr/releases/latest) | [Issues](https://github.com/zenflow/launch-android-xr/issues) |
 | Solve a coding task with the smallest complete change | [Ponytail](https://github.com/DietrichGebert/ponytail), an independent companion by DietrichGebert | [Issues](https://github.com/DietrichGebert/ponytail/issues) |
 
 ## Where changes belong
 
-[Open an issue here](https://github.com/zenflow/skills/issues) for the catalogue, shared installation and update guidance, authoring conventions or common tooling. Skill maintainers can [set up shared checks and releases](docs/release.md).
+[Open an issue here](https://github.com/zenflow/skills/issues) for the catalogue, authoring conventions or common tooling. Skill maintainers can [set up shared checks and releases](docs/release.md).
 
 Each skill keeps its own identity, source, README, issues, version history, releases and licence. Use the links above for changes to a skill. The [SASD project](https://github.com/zenflow/spec-as-source-development) owns its methodology, positioning and adoption guide.
 

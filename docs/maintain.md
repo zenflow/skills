@@ -16,7 +16,7 @@ Choose a real request and a similar one that should still lead to a different ac
 
 ## Verify before handoff
 
-For a new skill or a change to packaging or installation, run `npx skills add . --list` at the repository root. Expect one skill named after its directory. [Install the revision under review](project.md) in a disposable project. Check that relative links resolve and the installed `LICENSE.txt` matches the repository's `LICENSE`.
+For a new skill or a change to packaging or installation, [test the checkout in a disposable project](starter.md#test-the-installed-skill). Expect one skill named after its directory. Check that relative links resolve and the installed `LICENSE.txt` matches the repository's `LICENSE`.
 
 Test invocation in separate fresh sessions. Try a request that should trigger the skill and a similar one that shouldn't.
 
