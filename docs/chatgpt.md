@@ -1,32 +1,36 @@
 # Install or update personal ChatGPT skills
 
-Paste this into a chat with [Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) and GitHub access. List one [repository](../README.md) per line. Repeat to update.
+Paste this into a chat with [Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) and GitHub access. You can start with Manage Skills or replace it with any [repositories](../README.md) you want, one per line. No prior installation is needed.
 
 ```text
-Install or update my personal ChatGPT skills from GitHub.
-zenflow/spec-as-source-development
-DietrichGebert/ponytail
+Install or update these personal ChatGPT skills from GitHub.
 
-Default to the latest stable release. Copy only the matching skill
-folder and licence. Never run downloaded code. Skip unchanged copies
-and conflicts. Update in place. Verify and report revisions, licences
-and changes.
+zenflow/manage-skills
+
+Use the latest stable release for new installs. Keep existing sources,
+channels and pins unless specified. Review files and licences first.
+Never run downloaded code.
+
+Compare installed files with their recorded revision. Skip unchanged,
+edited, conflicting or unverifiable copies. Update in place, preserving
+settings. Copy only the complete matching skill folder and required
+notices from one revision. Verify saved files. Record the source,
+tag and commit in the installation history where supported.
+Report revisions, licences, changes and skips.
 ```
 
-For a branch-only skill, use `owner/repo#main`. To pin a release, use a tag like `owner/repo#v1.2.3` and keep it in future requests.
+Repeat to update, or ask Manage Skills to update a named personal skill. To pin a release, use its tag, such as `zenflow/orchestrate-progress#v0.1.1`. For a branch-only skill, name the branch, for example `owner/repo#main`.
 
 ## Install from a ZIP
 
-If the release includes a skill ZIP, download it, check any published checksum and review the files. Where available, choose **Plugins → Skills → Add → Upload from your computer**.
+If the chat can't install a new skill, use the release's skill ZIP if available. Check any published checksum and review the contents. Choose **Plugins → Skills → Add → Upload from your computer** where supported. For updates, use the existing skill's editor only if you can verify the old copy and preserve its settings.
 
 ## Try it
 
-Suppose your app remembers the last five searches. Change only the README to say “Keep the last ten searches.” In a fresh chat with project access, type `@`, [select Spec-as-Source Development](https://learn.chatgpt.com/docs/build-skills) and send this request.
-
-> Implement the README.
-
-The agent should update the app to keep the last ten searches without you repeating the requirement.
+In a fresh chat, type `@` to [select the skill](https://learn.chatgpt.com/docs/build-skills). Try its README example. With Manage Skills and project access, ask “Which required skills can you load here? Show which copies and files you used. Stay offline and change nothing.”
 
 ## Use a project copy
 
-In a chat with access to the [project](project.md), ask “Use this project's `<name>` skill.”
+Give ChatGPT access to the [project](project.md#install-a-skill), identify its root and ask it to follow `AGENTS.md`. For a standalone skill, ask “Use this project's `<name>` skill.” If personal Skills are unavailable, supply complete project copies of all required skills.
+
+A fresh chat may lack [source or version records](https://github.com/zenflow/manage-skills/issues/1) even after installation. If the project [requires that evidence](../README.md#require-skills-in-a-project), use a copy that provides it.

@@ -1,43 +1,63 @@
-# Share skills in a Git project
+# Install and update skills for Codex and GitHub Copilot in VS Code
 
-Once you commit a skill, everyone who checks out the project gets the same copy. No separate installation is needed.
+Use Git, Node.js, npm and the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md). [ChatGPT](chatgpt.md) has its own installation process.
 
 ## Install a skill
 
-Choose a skill from the [catalogue](../README.md). Review its source and licence before sharing it. Run the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) from the project root with Git, Node.js and npm installed.
+Review the [skill](../README.md) and licence. Choose one command for a **fresh install only**. Already installed? [Check for edits before updating](#update-skills).
 
-Use `owner/repo` for the default branch. If the repository maintains a `stable` branch for releases, append `#stable` to follow it. Use a tag like `#v1.2.3` to pin a version. This example follows the latest SASD release.
+### Personal copy
 
 ```sh
-npx skills add "zenflow/spec-as-source-development#stable" --project --agent codex github-copilot --copy --yes
+npx skills add "zenflow/orchestrate-progress#stable" --global --agent codex github-copilot --yes
 ```
 
-For a repository with several skills, select one explicitly. For example, replace the quoted source with `DietrichGebert/ponytail --skill ponytail`.
+Codex and Copilot can share `~/.agents/skills/`. Install and update once per home directory. [Verify each host](#use-a-skill) separately.
 
-Check the source and revision in `skills-lock.json`. Commit it with the complete folder under `.agents/skills/`. If a required licence notice lives outside the folder, include it separately from the same revision. Keep project-specific instructions outside the installed folder.
+### Project copy
+
+Run from the project root.
+
+```sh
+npx skills add "zenflow/orchestrate-progress#stable" --project --agent codex github-copilot --copy --yes
+```
+
+Commit the complete folder under `.agents/skills/`, required notices and `skills-lock.json` together. Check that a fresh clone has them without reinstalling. Keep [project instructions](../README.md#require-skills-in-a-project) outside the installed folder.
+
+### Choose a source
+
+- Replace the quoted source with `"zenflow/manage-skills#stable"` to install Manage Skills. Zenflow's `#stable` follows releases. A bare `owner/repo` follows the default branch, which can include unreleased work.
+- To pin a release, replace `#stable` with its tag, such as `#v0.1.1` for Orchestrate Progress.
+- For core Ponytail, use `"DietrichGebert/ponytail#v5.4.0" --skill ponytail` in place of the quoted source. Save the [MIT notice](https://github.com/DietrichGebert/ponytail/blob/v5.4.0/LICENSE) separately. The CLI only copies the skill folder.
 
 ## Update skills
 
-Updates follow the source in `skills-lock.json`. A Git entry without a `ref` follows the default branch, which can include unreleased changes.
+With Manage Skills, ask “Update only my personal Orchestrate Progress skill. Preserve settings and pins. Stop if I've edited it.” For a shared copy, specify the project instead.
 
-```sh
-npx skills check --project
-```
+**Updates and reinstalls can silently overwrite edits.** Compare the entire installed folder with the commit recorded in the lockfile first.
 
-Read the [check results](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-check). Exit code `1` can mean an available update, a missing copy, a local edit or a failed source check. Stop on failed checks or local edits. Updating can overwrite your changes.
+- Personal — `~/.agents/.skill-lock.json` or `$XDG_STATE_HOME/skills/.skill-lock.json` if set
+- Project — `skills-lock.json` in the project root
 
-**To switch to releases**, rerun the [install command](#install-a-skill) for that skill with `#stable` once the branch exists. Check that the lock records `stable` and the released commit. This also replaces the retired `plugins` source for SASD and Launch Android XR.
+[`skills check`](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-check) can miss personal edits. Exit code `1` can mean an update, local changes, missing files or a failed lookup. Stop on edits or a failed comparison. Save your changes separately and review incoming files before updating.
 
-**To keep the current sources**, run the normal update.
+| Copy | Check for updates | Update after review |
+| --- | --- | --- |
+| Personal | `npx skills check orchestrate-progress --global` | `npx skills update orchestrate-progress --global` |
+| Project | `npx skills check orchestrate-progress --project` | `npx skills update orchestrate-progress --project` |
 
-```sh
-npx skills update --project
-```
+Updates follow the recorded ref. To change a pin or switch SASD or Launch Android XR from `#plugins` to `#stable`, repeat the install command with the new ref and omit `--yes`.
 
-Review and commit the changed folders, notices and lockfile together. Restore them together to roll back.
+For a project, commit the folder, notices and lockfile together. Revert that commit to roll back.
 
 ## Use a skill
 
-Open the project root in a fresh session. Look for the skill with `$` in [Codex](https://learn.chatgpt.com/docs/build-skills) or `/` in [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference). If it doesn't appear, ask the agent to read `.agents/skills/<name>/SKILL.md` and its references directly.
+After installing or updating, verify the files, notices and lock entry (source, ref and commit) against the intended revision.
 
-[Personal ChatGPT setup](chatgpt.md) · [Catalogue](../README.md)
+In a fresh session at the project root, select the intended copy with `$` in [Codex](https://learn.chatgpt.com/docs/build-skills) or `/` in [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference). Try the skill's README example. For Orchestrate Progress, ask this question.
+
+> Review only. CI passed but a required device test hasn't run. What should happen to the draft PR and issue? Which files did you read?
+
+Expect the PR to stay in draft and the issue open. Check that the agent read `references/github.md` from the intended copy. To test [project requirements](../README.md#require-skills-in-a-project), repeat without selecting a skill in a new session.
+
+If discovery fails, point the agent to the intended `SKILL.md` and its linked instructions. This tests direct use only. See the [host trials](https://github.com/zenflow/manage-skills/issues/6) and [Windows Copilot check](https://github.com/zenflow/skills/issues/16) for coverage and open questions.

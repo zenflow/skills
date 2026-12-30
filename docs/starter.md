@@ -14,8 +14,8 @@ that helps <audience> <goal>. Choose two requests that show when to use it
 and when to leave it alone. Test both and open a PR.
 
 Wait for my approval to merge and to publish. Verify the release, then
-open the catalogue PR and offer to install the skill in ChatGPT and in
-projects I choose. Flag any steps that need my access or a decision.
+open the catalogue PR and offer personal or project installation.
+Flag any steps that need my access or a decision.
 ```
 
 ## Choose a starting point
@@ -88,21 +88,12 @@ Expect a complete story.
 
 ## Install
 
-Both methods follow the latest [release](https://github.com/zenflow/story-turns/releases/latest). To pin a version, use its tag, for example `zenflow/story-turns#v0.1.0`.
+Choose where to install the latest [release](https://github.com/zenflow/story-turns/releases/latest).
 
-### In a project
+- **ChatGPT** — Use the [personal install and update prompt](https://github.com/zenflow/skills/blob/main/docs/chatgpt.md) with `zenflow/story-turns` as the only repository.
+- **Codex and GitHub Copilot in VS Code** — Use `zenflow/story-turns#stable` in the [personal or project command](https://github.com/zenflow/skills/blob/main/docs/project.md#install-a-skill). For [updates](https://github.com/zenflow/skills/blob/main/docs/project.md#update-skills), use the name `story-turns`.
 
-With Node.js and Git installed, run this from the project root for Codex and GitHub Copilot in VS Code.
-
-```sh
-npx skills add "zenflow/story-turns#stable" --project --agent codex github-copilot --copy --yes
-```
-
-Commit `.agents/skills/story-turns/` and `skills-lock.json` together. See the [project guide](https://github.com/zenflow/skills/blob/main/docs/project.md#update-skills) for updates.
-
-### In ChatGPT
-
-Use the [install and update prompt](https://github.com/zenflow/skills/blob/main/docs/chatgpt.md) with `zenflow/story-turns` as the only repository.
+To pin a version, use its tag, for example `zenflow/story-turns#v0.1.0`.
 ````
 
 ## Test the installed skill
@@ -126,4 +117,4 @@ npx skills add ../story-turns --project --agent codex github-copilot --copy --ye
 1. Back in the skill repository, commit on your branch. Open a PR with a [Conventional Commit title](maintain.md#open-and-merge-pull-requests) and the test results. Once checks pass and the owner approves merging, squash with that title. Verify the setup run passed without publishing.
 2. With separate approval for the current revision, [run the workflow](release.md#first-publication) to publish v0.1.0. Verify the tag and `stable` point to that commit, the ZIP matches its checksum and [latest and pinned installs](release.md#what-ships) pass. Later merges can publish automatically.
 3. Open a separate PR in `zenflow/skills` adding one row to the [catalogue](../README.md). Describe when to use the skill. Link its repository, `/releases/latest` and `/issues`. Check all three links. Keep the skill files in their own repository.
-4. Offer to [install the release in ChatGPT](chatgpt.md) and [add it to selected projects](project.md). With permission, install it where requested. Use a PR per project for the skill folder and lockfile. Verify the revision and try the installed skill in a fresh session.
+4. Offer a [personal or project installation](../README.md). With permission, install it where requested. Use a PR per project for the skill folder, notices and lockfile. Verify the revision and try the installed skill in a fresh session on each host.
