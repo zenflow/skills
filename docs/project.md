@@ -16,6 +16,12 @@ For a repository with several skills, select one explicitly. For example, replac
 
 Check the source and revision in `skills-lock.json`. Commit it with the complete folder under `.agents/skills/`. If a required licence notice lives outside the folder, include it separately from the same revision. Keep project-specific instructions outside the installed folder.
 
+## Migrate existing copies
+
+1. **Find the source.** Check Git history and project instructions. Compare each whole folder with upstream, including references and licence notices. Stop if you can't explain a difference. Preserve intentional forks.
+2. **Reproduce the current copies.** In a disposable clone, [install each skill](#install-a-skill) from a matching revision. If the branch has moved, use `"owner/repo#<full-commit-SHA>"`. Review the diff and generated lockfile together. Keep separately supplied notices outside the folders the CLI replaces. Point project update instructions at the lockfile.
+3. **Verify before upgrading.** Commit the migration. In a fresh clone, [try the skills](#use-a-skill) without reinstalling. Check a task that should trigger a skill and a similar one that shouldn't. Run `npx skills check --project`. A commit pin won't report newer releases. Review any [switch to a release branch](#update-skills) separately.
+
 ## Update skills
 
 Updates follow the source in `skills-lock.json`. A Git entry without a `ref` follows the default branch, which can include unreleased changes.
