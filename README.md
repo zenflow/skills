@@ -1,7 +1,8 @@
 # Zenflow skills
 
-- **For yourself**, install once in [ChatGPT](docs/chatgpt.md) or [Codex and GitHub Copilot in VS Code](docs/project.md). One update serves every project using that copy.
-- **For a team or a fixed revision**, [commit a project copy](docs/project.md#install-a-skill). Everyone gets the same files on checkout, independent of personal updates.
+Use [Manage Skills](https://github.com/zenflow/manage-skills#install) to install, update and check skills.
+
+Install a personal copy to reuse it across projects. Commit a project copy when everyone needs the same revision. To require skills in a project, see the [`AGENTS.md` example](https://github.com/zenflow/manage-skills#require-skills-in-a-project).
 
 | When you want to… | Skill and source | Feedback |
 | --- | --- | --- |
@@ -11,17 +12,9 @@
 | Take an Android XR release candidate through testing, store listing and a verified Google Play launch | [Launch Android XR](https://github.com/zenflow/launch-android-xr) · [Latest release](https://github.com/zenflow/launch-android-xr/releases/latest) | [Issues](https://github.com/zenflow/launch-android-xr/issues) |
 | Solve a coding task with the smallest complete change | [Ponytail](https://github.com/DietrichGebert/ponytail), an independent companion by DietrichGebert | [Issues](https://github.com/DietrichGebert/ponytail/issues) |
 
-## Require skills in a project
-
-Require a skill only when work should stop without it. Install Manage Skills and the skills you need, then adapt the [short `AGENTS.md` example](https://github.com/zenflow/manage-skills#require-skills-in-a-project). Say when each requirement applies. Routine checks are local and read-only.
-
-Manage Skills uses your personal copy unless the project contains or tracks its own. The project copy wins even if it's older. A missing folder or required reference should stop dependent work because falling back would hide a broken checkout.
-
-Use a name when any unambiguous match will do. `owner/repo` requires a record tying that copy to its source. A minimum like `>=0.1.1` also needs a verifiable release version. A branch or commit alone can't prove it. If evidence is missing, the agent should stop and explain why.
-
 ## Where changes belong
 
-[Open an issue here](https://github.com/zenflow/skills/issues) for the catalogue, shared installation and update guidance, authoring conventions or common tooling. Skill maintainers can [set up shared checks and releases](docs/release.md).
+[Open an issue here](https://github.com/zenflow/skills/issues) for the catalogue, authoring conventions or common tooling. Skill maintainers can [set up shared checks and releases](docs/release.md).
 
 Each skill keeps its own identity, source, README, issues, version history, releases and licence. Use the links above for changes to a skill. The [SASD project](https://github.com/zenflow/spec-as-source-development) owns its methodology, positioning and adoption guide.
 

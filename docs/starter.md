@@ -71,7 +71,7 @@ Keep [optional resources](maintain.md#keep-the-skill-self-contained) inside the 
 
 ### `README.md`
 
-Use your own repository in place of the fictional `zenflow/story-turns`. The release link and `#stable` will work after the first release. To try a merged skill sooner, use the default branch as the source in either method, for example `zenflow/story-turns#main`.
+Replace `zenflow/story-turns` with your repository. Before the first release, [test your local checkout](#test-the-installed-skill).
 
 ````markdown
 # Story Turns
@@ -88,12 +88,7 @@ Expect a complete story.
 
 ## Install
 
-Choose where to install the latest [release](https://github.com/zenflow/story-turns/releases/latest).
-
-- **ChatGPT** — Use the [personal install and update prompt](https://github.com/zenflow/skills/blob/main/docs/chatgpt.md) with `zenflow/story-turns` as the only repository.
-- **Codex and GitHub Copilot in VS Code** — Use `zenflow/story-turns#stable` in the [personal or project command](https://github.com/zenflow/skills/blob/main/docs/project.md#install-a-skill). For [updates](https://github.com/zenflow/skills/blob/main/docs/project.md#update-skills), use the name `story-turns`.
-
-To pin a version, use its tag, for example `zenflow/story-turns#v0.1.0`.
+> Use [Manage Skills](https://github.com/zenflow/manage-skills#install) to install `zenflow/story-turns` for my personal use.
 ````
 
 ## Test the installed skill
@@ -109,7 +104,7 @@ npx skills add ../story-turns --project --agent codex github-copilot --copy --ye
 ```
 
 1. Expect only `story-turns`. Verify the local source in `skills-lock.json` and compare `.agents/skills/story-turns/` with the original skill folder, including the licence.
-2. [Invoke the installed skill](project.md#use-a-skill) for the first request. For Story Turns, follow up with “Now finish it.” Expect an ending without another prompt for your turn.
+2. In a fresh session in `../trial`, select the installed skill and try the first README request. For Story Turns, follow up with “Now finish it.” Expect an ending without another prompt for your turn.
 3. Try each request in a fresh session without naming the skill. Compare the responses with the README. Record whether the host showed the skill loading. If you can’t tell, mark automatic selection as unverified.
 
 ## Release and list a Zenflow skill
