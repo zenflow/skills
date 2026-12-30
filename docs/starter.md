@@ -71,7 +71,7 @@ Keep [optional resources](maintain.md#keep-the-skill-self-contained) inside the 
 
 ### `README.md`
 
-Replace `zenflow/story-turns` with your repository. Before the first release, [test your local checkout](#test-the-installed-skill).
+Replace `zenflow/story-turns` with your repository. The ZIP link will work after the first release. Until then, [test your local checkout](#test-the-installed-skill).
 
 ````markdown
 # Story Turns
@@ -88,7 +88,9 @@ Expect a complete story.
 
 ## Install
 
-> Use [Manage Skills](https://github.com/zenflow/manage-skills#install) to install `zenflow/story-turns` for my personal use.
+> Use [Manage Skills](https://github.com/zenflow/manage-skills#install) to install `zenflow/story-turns`.
+
+This is a standard [Agent Skills](https://agentskills.io/specification) package. You can also use the [Skills CLI](https://github.com/vercel-labs/skills) directly or upload the [skill ZIP](https://github.com/zenflow/story-turns/releases/latest) to [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt).
 ````
 
 ## Test the installed skill
