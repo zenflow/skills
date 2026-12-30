@@ -1,6 +1,8 @@
 # Start a skill repository
 
-A release manager needs to spot missing test results. “Does this report add up?” should trigger the skill. “Put this report in a table” should leave the numbers alone.
+You’ll create a standalone Git repository for one agent skill, test the skill in a separate project and set up Zenflow’s shared release workflow.
+
+The example skill, `check-test-totals`, helps release managers spot missing test results. “Does this report add up?” should trigger it. “Put this report in a table” shouldn’t.
 
 For your own skill, pick an audience and two requests that define its scope. Replace `check-test-totals` throughout with your [skill name](https://agentskills.io/specification#name-field) and adapt both examples.
 
