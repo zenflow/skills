@@ -15,6 +15,7 @@ Install a personal copy to reuse it across projects. Commit a project copy when 
 | Find the critical path, start independent work early and carry a GitHub task through review | [Orchestrate Progress](https://github.com/zenflow/orchestrate-progress) · [Latest release](https://github.com/zenflow/orchestrate-progress/releases/latest) | [Issues](https://github.com/zenflow/orchestrate-progress/issues) |
 | Take an Android XR release candidate through testing, store listing and a verified Google Play launch | [Launch Android XR](https://github.com/zenflow/launch-android-xr) · [Latest release](https://github.com/zenflow/launch-android-xr/releases/latest) | [Issues](https://github.com/zenflow/launch-android-xr/issues) |
 | Solve a coding task with the smallest complete change | [Ponytail](https://github.com/DietrichGebert/ponytail), an independent companion by DietrichGebert | [Issues](https://github.com/DietrichGebert/ponytail/issues) |
+| Set up PR previews or troubleshoot a Worker | [Cloudflare’s skills](https://github.com/cloudflare/skills) · [Which to use and how to start](docs/cloudflare.md) | [Issues](https://github.com/cloudflare/skills/issues) |
 
 ## Where changes belong
 
