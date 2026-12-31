@@ -42,3 +42,9 @@ Before the [first approved release](release.md#first-publication), pushes check 
 The largest bump across all non-merge commits since the latest stable release applies once. A `docs:` push after an unreleased `feat:` still moves v0.1.0 to v0.2.0.
 
 If a stable release exists, confirm the expected version and that [latest and pinned installs](release.md#what-ships) passed. If the run failed, follow the [recovery steps](release.md#recover-a-failed-run) before retrying.
+
+## After a new stable release
+
+After verifying a new stable release for `@zenflow`, [update and verify](https://github.com/zenflow/manage-skills/blob/stable/skills/manage-skills/SKILL.md#install-or-update-skills) their existing personal copy on the current host. This standing approval applies only if that copy follows this repository’s stable releases. Preserve host settings, pins and project copies.
+
+Report the result or any blocker. Remind `@zenflow` to check the other hosts they use (ChatGPT, Codex and GitHub Copilot in VS Code) and update any remaining personal copies that follow stable releases.
