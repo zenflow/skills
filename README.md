@@ -2,6 +2,8 @@
 
 Use [Manage Skills](https://github.com/zenflow/manage-skills#install) to install, update and check skills.
 
+> Update all my personal skills from the zenflow/skills catalogue.
+
 Zenflow skills follow the [Agent Skills standard](https://agentskills.io/specification). For a direct install, use the [Skills CLI](https://github.com/vercel-labs/skills) or [upload a skill ZIP to ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt). Find the ZIP under **Latest release** below.
 
 Install a personal copy to reuse it across projects. Commit a project copy when everyone needs the same revision. To require skills in a project, see the [`AGENTS.md` example](https://github.com/zenflow/manage-skills#require-skills-in-a-project).
