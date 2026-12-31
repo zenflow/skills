@@ -4,6 +4,8 @@ Use [Manage Skills](https://github.com/zenflow/manage-skills#install) to install
 
 > Update all my personal skills from the zenflow/skills catalogue.
 
+Match installed skills by [name and source](https://github.com/zenflow/manage-skills#specify-a-source-or-minimum-version). Only the named skills in a repository are part of the catalogue.
+
 Zenflow skills follow the [Agent Skills standard](https://agentskills.io/specification). For a direct install, use the [Skills CLI](https://github.com/vercel-labs/skills) or [upload a skill ZIP to ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt). Find the ZIP under **Latest release** below.
 
 Install a personal copy to reuse it across projects. Commit a project copy when everyone needs the same revision. To require skills in a project, see the [`AGENTS.md` example](https://github.com/zenflow/manage-skills#require-skills-in-a-project).
@@ -14,7 +16,9 @@ Install a personal copy to reuse it across projects. Commit a project copy when 
 | Keep human intent authoritative while making implementation regenerable | [Spec-as-Source Development](https://github.com/zenflow/spec-as-source-development) · [Latest release](https://github.com/zenflow/spec-as-source-development/releases/latest) | [Issues](https://github.com/zenflow/spec-as-source-development/issues) |
 | Find the critical path, start independent work early and carry a GitHub task through review | [Orchestrate Progress](https://github.com/zenflow/orchestrate-progress) · [Latest release](https://github.com/zenflow/orchestrate-progress/releases/latest) | [Issues](https://github.com/zenflow/orchestrate-progress/issues) |
 | Take an Android XR release candidate through testing, store listing and a verified Google Play launch | [Launch Android XR](https://github.com/zenflow/launch-android-xr) · [Latest release](https://github.com/zenflow/launch-android-xr/releases/latest) | [Issues](https://github.com/zenflow/launch-android-xr/issues) |
+| Set up GitHub PR previews and automatic releases on Cloudflare Workers | [Deploy Web](https://github.com/zenflow/deploy-web) · [Latest release](https://github.com/zenflow/deploy-web/releases/latest) | [Issues](https://github.com/zenflow/deploy-web/issues) |
 | Solve a coding task with the smallest complete change | [Ponytail](https://github.com/DietrichGebert/ponytail), an independent companion by DietrichGebert | [Issues](https://github.com/DietrichGebert/ponytail/issues) |
+| Deploy or review Cloudflare Workers | [`cf-cli`](https://github.com/cloudflare/skills/tree/main/skills/cf-cli), [`wrangler`](https://github.com/cloudflare/skills/tree/main/skills/wrangler) and [`workers-best-practices`](https://github.com/cloudflare/skills/tree/main/skills/workers-best-practices) from [cloudflare/skills](https://github.com/cloudflare/skills) | [Issues](https://github.com/cloudflare/skills/issues) |
 
 ## Where changes belong
 
