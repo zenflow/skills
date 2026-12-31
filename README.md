@@ -4,6 +4,8 @@ Use [Manage Skills](https://github.com/zenflow/manage-skills#install) to install
 
 > Update all my personal skills from the zenflow/skills catalogue.
 
+Match installed skills by [name and source](https://github.com/zenflow/manage-skills#specify-a-source-or-minimum-version). Only the named skills in a repository are part of the catalogue.
+
 Zenflow skills follow the [Agent Skills standard](https://agentskills.io/specification). For a direct install, use the [Skills CLI](https://github.com/vercel-labs/skills) or [upload a skill ZIP to ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt). Find the ZIP under **Latest release** below.
 
 Install a personal copy to reuse it across projects. Commit a project copy when everyone needs the same revision. To require skills in a project, see the [`AGENTS.md` example](https://github.com/zenflow/manage-skills#require-skills-in-a-project).
@@ -15,7 +17,7 @@ Install a personal copy to reuse it across projects. Commit a project copy when 
 | Find the critical path, start independent work early and carry a GitHub task through review | [Orchestrate Progress](https://github.com/zenflow/orchestrate-progress) · [Latest release](https://github.com/zenflow/orchestrate-progress/releases/latest) | [Issues](https://github.com/zenflow/orchestrate-progress/issues) |
 | Take an Android XR release candidate through testing, store listing and a verified Google Play launch | [Launch Android XR](https://github.com/zenflow/launch-android-xr) · [Latest release](https://github.com/zenflow/launch-android-xr/releases/latest) | [Issues](https://github.com/zenflow/launch-android-xr/issues) |
 | Solve a coding task with the smallest complete change | [Ponytail](https://github.com/DietrichGebert/ponytail), an independent companion by DietrichGebert | [Issues](https://github.com/DietrichGebert/ponytail/issues) |
-| Set up PR previews or troubleshoot a Worker | [Cloudflare’s skills](https://github.com/cloudflare/skills) · [Which to use and how to start](docs/cloudflare.md) | [Issues](https://github.com/cloudflare/skills/issues) |
+| Deploy or review Cloudflare Workers | [`cf-cli`](https://github.com/cloudflare/skills/tree/main/skills/cf-cli), [`wrangler`](https://github.com/cloudflare/skills/tree/main/skills/wrangler) and [`workers-best-practices`](https://github.com/cloudflare/skills/tree/main/skills/workers-best-practices) from [cloudflare/skills](https://github.com/cloudflare/skills) | [Issues](https://github.com/cloudflare/skills/issues) |
 
 ## Where changes belong
 
