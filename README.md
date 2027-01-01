@@ -17,9 +17,7 @@ Install a personal copy to reuse it across projects. Commit a project copy when 
 | Find the critical path, start independent work early and carry a GitHub task through review | [Orchestrate Progress](https://github.com/zenflow/orchestrate-progress) · [Latest release](https://github.com/zenflow/orchestrate-progress/releases/latest) | [Issues](https://github.com/zenflow/orchestrate-progress/issues) |
 | Set up Android tools, build apps and debug WebXR on Android devices | [Develop Android](https://github.com/zenflow/develop-android) · [Latest release](https://github.com/zenflow/develop-android/releases/latest) | [Issues](https://github.com/zenflow/develop-android/issues) |
 | Take an Android XR release candidate through testing, store listing and a verified Google Play launch | [Launch Android XR](https://github.com/zenflow/launch-android-xr) · [Latest release](https://github.com/zenflow/launch-android-xr/releases/latest) | [Issues](https://github.com/zenflow/launch-android-xr/issues) |
-| Set up GitHub PR previews and automatic releases on Cloudflare Workers | [Deploy Web](https://github.com/zenflow/deploy-web) · [Latest release](https://github.com/zenflow/deploy-web/releases/latest) | [Issues](https://github.com/zenflow/deploy-web/issues) |
 | Solve a coding task with the smallest complete change | [Ponytail](https://github.com/DietrichGebert/ponytail), an independent companion by DietrichGebert | [Issues](https://github.com/DietrichGebert/ponytail/issues) |
-| Deploy or review Cloudflare Workers | [`cf-cli`](https://github.com/cloudflare/skills/tree/main/skills/cf-cli), [`wrangler`](https://github.com/cloudflare/skills/tree/main/skills/wrangler) and [`workers-best-practices`](https://github.com/cloudflare/skills/tree/main/skills/workers-best-practices) from [cloudflare/skills](https://github.com/cloudflare/skills) | [Issues](https://github.com/cloudflare/skills/issues) |
 
 ## Where changes belong
 
